@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>لوحة هدفك</title>
+<link rel="icon" href="favicon.svg">
+<style>
+:root{--bg:#F3EBDD;--sf:#FBF7EE;--tx:#183D34;--mu:#56695F;--ln:#DCD2BE;--ac:#183D34;--on:#F3EBDD;--gd:#B86F50;--ok:#2C6F4F;--bd:#A8452F;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0E211C;--sf:#14302A;--tx:#F3EBDD;--mu:#A9B8AB;--ln:#27453D;--ac:#DDBD76;--on:#0E211C;--gd:#D98B68;--ok:#7FC49B;--bd:#E88A74;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:400 16px/1.7 "IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,system-ui,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+main,header,nav{max-width:640px;margin:0 auto;padding:0 14px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:14px}
+h1{font-size:1.35rem;margin:0}h2{font-size:1.05rem;margin:0 0 8px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+nav button{padding:8px 2px;font-size:.9rem}
+nav button[aria-current]{background:var(--ac);color:var(--on);border-color:var(--ac)}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:18px;padding:16px;margin:12px 0}
+button,.btn{font:inherit;border:1px solid var(--ln);background:var(--sf);color:var(--tx);border-radius:12px;padding:9px 14px;cursor:pointer;min-height:44px}
+button.pr{background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:700;width:100%}
+button:disabled{opacity:.5;cursor:default}
+input,textarea,select{font:inherit;width:100%;padding:10px;border:1px solid var(--ln);border-radius:12px;background:var(--bg);color:var(--tx);min-height:44px}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--ac)}
+input[type=color]{padding:3px;height:48px}
+input.ltr,textarea.ltr{direction:ltr;text-align:left;font-family:ui-monospace,monospace;font-size:.85rem}
+label{display:block;margin-top:10px;font-weight:600;font-size:.92rem}
+label.ck{display:flex;gap:10px;align-items:center;font-weight:400}
+small,.mu{color:var(--mu)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.stat{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:12px}
+.stat b{display:block;font-size:1.7rem;line-height:1.2}
+.msg{border-inline-start:4px solid var(--ok);padding:8px 12px;margin:10px 0;background:var(--sf);border-radius:10px;white-space:pre-line;overflow-wrap:anywhere}
+.msg.bad{border-color:var(--bd)}
+.u{border-top:1px solid var(--ln);padding:10px 0;overflow-wrap:anywhere}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.step{display:flex;gap:10px}.step>i{font-style:normal;font-weight:700;color:var(--mu)}.step.y>i{color:var(--ok)}
+a{color:var(--ac)}
+ul{padding-inline-start:20px;margin:6px 0}
+.pv{border-radius:16px;padding:16px;border:1px solid var(--ln);margin-top:12px}
+.pv b{font-size:1.1rem}.pv .pb{display:inline-block;border-radius:10px;padding:8px 14px;margin-top:8px}.pv i{display:block;height:6px;border-radius:6px;width:60%;margin-top:10px}
+</style>
+</head>
+<body>
+<header><h1>لوحة هدفك</h1><div id="who"></div></header>
+<nav id="nav" aria-label="أقسام اللوحة"></nav>
+<main id="m"></main>
+<script src="firebase-config.js"></script>
+<script>
+'use strict';
+const RULES="rules_version = '2';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n\n    function signedIn() { return request.auth != null; }\n    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }\n    // المالك: حساب Google واحد بإيميل موثّق. هذا السطر هو قفل لوحة التحكم.\n    function isAdmin() {\n      return signedIn()\n        && request.auth.token.firebase.sign_in_provider == 'google.com'\n        && request.auth.token.email_verified == true\n        && request.auth.token.email == 'OWNER_EMAIL';\n    }\n\n    // config/app: إعلانات ونصوص وألوان وميزات. يقرؤه الجميع، ويكتبه المالك فقط.\n    match /config/app {\n      allow get: if true;\n      allow create, update: if isAdmin()\n        && request.resource.data.keys().hasOnly(['json','ts'])\n        && request.resource.data.json is string\n        && request.resource.data.json.size() < 200000\n        && request.resource.data.ts is number;\n      allow delete: if isAdmin();\n    }\n\n    // stats/{uid}: مستند استخدام لكل مستخدم. يقرؤه المالك فقط، ويكتبه صاحبه فقط.\n    function validStat() {\n      let d = request.resource.data;\n      return d.keys().hasOnly(['first','last','days','done','subs','ver','platform','pwa','signed','email','name'])\n        && d.first is number && d.last is number && d.days is number\n        && d.done is number && d.subs is number && d.pwa is bool && d.signed is bool\n        && d.ver is string && d.ver.size() < 20\n        && d.platform in ['android','ios','web']\n        // الضيف بلا اسم ولا إيميل، والمسجَّل لا يكتب إلا إيميل حسابه هو\n        && ((request.auth.token.firebase.sign_in_provider == 'anonymous'\n              && d.signed == false && !('email' in d) && !('name' in d))\n          || (request.auth.token.firebase.sign_in_provider == 'google.com'\n              && d.signed == true\n              && d.email == request.auth.token.email && d.email.size() < 320\n              && d.name is string && d.name.size() < 200));\n    }\n    match /stats/{uid} {\n      allow read: if isAdmin();\n      allow create, update: if isOwner(uid) && validStat();\n      allow delete: if isOwner(uid) || isAdmin();\n    }\n\n    // users/{uid}: ملف الحساب. لا يقرأه ولا يكتبه إلا صاحبه.\n    match /users/{uid} {\n      allow read: if isOwner(uid);\n      allow create: if isOwner(uid)\n        && request.resource.data.keys().hasOnly(['createdAt','lastLoginAt','email','name','schema','app'])\n        && request.resource.data.createdAt is number\n        && request.resource.data.lastLoginAt is number\n        && request.resource.data.email is string && request.resource.data.email.size() < 320\n        && request.resource.data.name is string && request.resource.data.name.size() < 200;\n      allow update: if isOwner(uid)\n        && request.resource.data.keys().hasOnly(['createdAt','lastLoginAt','email','name','schema','app'])\n        && request.resource.data.createdAt == resource.data.createdAt\n        && request.resource.data.lastLoginAt is number\n        && request.resource.data.email is string && request.resource.data.email.size() < 320\n        && request.resource.data.name is string && request.resource.data.name.size() < 200;\n      allow delete: if false;\n\n      // users/{uid}/data/state  : الإعدادات والتقدّم والمؤقّت\n      // users/{uid}/data/history: سجلّ الجلسات والأحداث والتغييرات\n      // المالك لا يقرأ جداول الطلاب: يرى الإحصاءات فقط.\n      match /data/{docId} {\n        allow read: if isOwner(uid);\n        allow create, update: if isOwner(uid)\n          && (docId == 'state' || docId == 'history')\n          && request.resource.data.keys().hasOnly(['json','ts','v'])\n          && request.resource.data.json is string\n          && request.resource.data.json.size() < 950000\n          && request.resource.data.ts is number\n          && request.resource.data.v is number;\n        allow delete: if false;\n      }\n    }\n\n    // أي مسار آخر مرفوض.\n    match /{document=**} {\n      allow read, write: if false;\n    }\n  }\n}\n";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const load=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))||f}catch(e){return f}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const cfgOn=()=>!!(window.__ADMIN_ADAPTER__||(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey));
+let G=load('adm_gh',null),AD=null,USER=null,AUTH_READY=false,TAB=cfgOn()?'users':'setup',MSG='',BAD=false,BUSY=false;
+let ST=null,CF=null,PKG=null,HIST=null,CHECK={};
+const say=(t,bad)=>{MSG=t;BAD=!!bad};
+const when=t=>{if(!t)return'—';const d=new Date(+t);return d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+async function run(label,fn){if(BUSY)return;BUSY=true;say(label+'…');render();try{await fn()}catch(e){say(why(e),true)}BUSY=false;render()}
+function why(e){const c=(e&&e.code)||'',m=String((e&&e.message)||e);
+ if(c=='permission-denied'||/insufficient permissions/i.test(m))return'قاعدة البيانات رفضت الطلب: هذا الحساب ليس المالك، أو قواعد الحماية لم تُنشر بعد. راجع قسم الإعداد.';
+ if(c=='auth/unauthorized-domain')return'أضف '+location.hostname+' في Firebase ← Authentication ← Settings ← Authorized domains.';
+ if(c=='auth/operation-not-allowed')return'فعّل Google من Firebase ← Authentication ← Sign-in method.';
+ if(c=='auth/popup-closed-by-user')return'أُغلقت نافذة الدخول قبل إكمالها.';
+ return m}
+
+// ===== GitHub =====
+async function gh(path,method,body){
+ if(!G||!G.token)throw new Error('اربط GitHub أولاً من قسم الإعداد.');
+ const r=await fetch('https://api.github.com/repos/'+G.repo+path,{method:method||'GET',cache:'no-store',headers:Object.assign({Authorization:'Bearer '+G.token,Accept:'application/vnd.github+json'},body?{'Content-Type':'application/json'}:{}),body:body?JSON.stringify(body):undefined});
+ if(!r.ok){if(r.status==401)throw new Error('رمز GitHub غير صالح أو انتهت مدته.');if(r.status==403)throw new Error('الرمز لا يملك صلاحية الكتابة (Contents: Read and write).');if(r.status==404)throw new Error('المستودع أو الفرع غير موجود، أو الرمز لا يراه.');throw new Error('GitHub رفض الطلب ('+r.status+').')}
+ return r.status==204?null:r.json()}
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
+async function blobSha(u){const h=new TextEncoder().encode('blob '+u.length+'\0'),a=new Uint8Array(h.length+u.length);a.set(h);a.set(u,h.length);return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-1',a)),x=>x.toString(16).padStart(2,'0')).join('')}
+// رأس الفرع وملفاته؛ pre = المجلد الذي فيه التطبيق داخل المستودع
+async function repoState(){const head=(await gh('/git/ref/heads/'+G.branch)).object.sha,c=await gh('/git/commits/'+head),t=await gh('/git/trees/'+c.tree.sha+'?recursive=1'),files=new Map(t.tree.filter(e=>e.type=='blob').map(e=>[e.path,e.sha]));
+ const idx=[...files.keys()].filter(p=>/(^|\/)index\.html$/.test(p)&&files.has(p.replace(/index\.html$/,'sw.js'))).sort((a,b)=>a.length-b.length)[0];
+ return{head,tree:c.tree.sha,files,pre:idx?idx.replace(/index\.html$/,''):''}}
+async function publishCommit(st,tree,msg){const c=await gh('/git/commits','POST',{message:msg,tree,parents:[st.head]});await gh('/git/refs/heads/'+G.branch,'PATCH',{sha:c.sha});return c.sha}
+async function commitFiles(files,msg,st){st=st||await repoState();const ent=[];
+ for(const f of files){const path=st.pre+f.path;if(await blobSha(f.bytes)===st.files.get(path))continue;const b=await gh('/git/blobs','POST',{content:b64(f.bytes),encoding:'base64'});ent.push({path,mode:'100644',type:'blob',sha:b.sha})}
+ if(!ent.length)return null;const t=await gh('/git/trees','POST',{base_tree:st.tree,tree:ent});await publishCommit(st,t.sha,msg);return ent.length}
+// الرجوع: ملفات النسخة القديمة، مع إبقاء اللوحة وإعداد Firebase الحاليين
+async function rollback(sha){const st=await repoState(),old=await gh('/git/commits/'+sha);let tree=old.tree.sha;
+ const keep=['admin.html','firebase-config.js','privacy.html'].map(n=>st.pre+n).filter(p=>st.files.has(p)).map(p=>({path:p,mode:'100644',type:'blob',sha:st.files.get(p)}));
+ if(keep.length)tree=(await gh('/git/trees','POST',{base_tree:tree,tree:keep})).sha;
+ await publishCommit(st,tree,'رجوع إلى نسخة '+sha.slice(0,7))}
+
+// ===== قراءة ZIP (بلا مكتبات) =====
+async function unzip(buf){const u=new Uint8Array(buf),v=new DataView(buf);let e=-1;
+ for(let i=u.length-22;i>=0&&i>u.length-66000;i--)if(v.getUint32(i,true)===0x06054b50){e=i;break}
+ if(e<0)throw new Error('الملف ليس ZIP سليماً.');
+ const n=v.getUint16(e+10,true);let p=v.getUint32(e+16,true);const out=[];let total=0;
+ for(let k=0;k<n;k++){if(v.getUint32(p,true)!==0x02014b50)throw new Error('الملف ZIP تالف.');
+  const m=v.getUint16(p+10,true),cs=v.getUint32(p+20,true),us=v.getUint32(p+24,true),nl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),lo=v.getUint32(p+42,true),name=new TextDecoder().decode(u.subarray(p+46,p+46+nl));
+  p+=46+nl+xl+cl;if(name.endsWith('/'))continue;total+=us;if(total>30e6)throw new Error('الملف كبير جداً (أكثر من 30 ميغابايت).');
+  const start=lo+30+v.getUint16(lo+26,true)+v.getUint16(lo+28,true),raw=u.slice(start,start+cs);
+  out.push({name,read:async()=>{if(m===0)return raw;if(m!==8)throw new Error('طريقة ضغط غير مدعومة في '+name);return new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}})}
+ return out}
+const verOf=t=>(t.match(/const APPVER='([^']+)'/)||[])[1]||'';
+function syntaxErr(code){try{new Function(code);return''}catch(e){return e instanceof SyntaxError?e.message:''}}
+// يختار مجلد التطبيق من الملف، ويفحصه قبل أن يُسمح بنشره
+async function inspectZip(buf){const all=(await unzip(buf)).filter(f=>!/(^|\/)(__MACOSX|\.[^/]+)(\/|$)/.test(f.name)),names=new Set(all.map(f=>f.name));
+ const idx=all.map(f=>f.name).filter(x=>/(^|\/)index\.html$/.test(x)&&names.has(x.replace(/index\.html$/,'sw.js'))&&names.has(x.replace(/index\.html$/,'manifest.webmanifest'))).sort((a,b)=>a.length-b.length)[0];
+ if(!idx)throw new Error('لا يوجد في الملف تطبيق كامل (index.html و sw.js و manifest.webmanifest في مجلد واحد).');
+ const root=idx.replace(/index\.html$/,''),files=[],errs=[],warn=[];
+ for(const f of all){if(!f.name.startsWith(root))continue;const path=f.name.slice(root.length);
+  if(path=='firebase-config.js'){warn.push('تُرك إعداد Firebase المنشور كما هو (لا يُستبدل من الملف).');continue}
+  files.push({path,bytes:await f.read()})}
+ const text=p=>{const f=files.find(x=>x.path==p);return f?new TextDecoder().decode(f.bytes):''};
+ const html=text('index.html'),re=/<script\b([^>]*)>([\s\S]*?)<\/script>/gi;let m,se='';
+ while((m=re.exec(html)))if(!/src=|type=["']module/.test(m[1]))se=se||syntaxErr(m[2]);
+ se=se||syntaxErr(text('sw.js'));if(se)errs.push('في الملف خطأ برمجي، ولو نُشر لتوقّف التطبيق: '+se);
+ if(html.length<1000||!/<\/html>/i.test(html))errs.push('ملف index.html ناقص.');
+ const ad=files.find(x=>x.path=='admin.html');if(ad){const t=text('admin.html');let a,ae='';const r2=/<script\b([^>]*)>([\s\S]*?)<\/script>/gi;while((a=r2.exec(t)))if(!/src=/.test(a[1]))ae=ae||syntaxErr(a[2]);if(ae)errs.push('لوحة التحكم في الملف فيها خطأ برمجي: '+ae)}
+ if(!/REMOTE-PANEL/.test(html))warn.push('هذه النسخة لا تحوي ربط اللوحة: ستتوقف الإعلانات والإحصاءات.');
+ return{files,errs,warn,ver:verOf(html),html}}
+async function deploy(){const st=await repoState(),files=PKG.files.slice(),sw=files.find(f=>f.path=='sw.js');
+ // رقم ذاكرة جديد حتى تصل كل الملفات المتغيّرة لأجهزة الطلاب
+ let changed=false;for(const f of files)if(await blobSha(f.bytes)!==st.files.get(st.pre+f.path)){changed=true;break}
+ if(!changed){say('لا يوجد أي تغيير عن المنشور.');return}
+ if(sw){const t=new TextDecoder().decode(sw.bytes).replace(/const VERSION = '([^']*)'/,(q,v)=>"const VERSION = '"+v.replace(/~\w+$/,'')+'~'+Date.now().toString(36)+"'");sw.bytes=new TextEncoder().encode(t)}
+ const n=await commitFiles(files,'تحديث من لوحة التحكم'+(PKG.ver?' · الإصدار '+PKG.ver:''),st),mark=new TextDecoder().decode(sw.bytes);PKG=null;HIST=null;
+ say('رُفع '+n+' ملف. ننتظر أن ينشره الموقع…');render();
+ for(let i=0;i<36;i++){await new Promise(r=>setTimeout(r,window.__FAST__?20:5000));
+  try{const r=await fetch('./sw.js?check='+Date.now(),{cache:'no-store'});if(r.ok&&await r.text()===mark){say('✓ صار التحديث منشوراً على نفس الرابط.');return}}catch(e){}}
+ say('رُفعت الملفات إلى GitHub، لكن الموقع لم يعرضها بعد. تأكّد من صفحة Deployments في Vercel.',true)}
+
+// ===== Firebase =====
+async function fbAdmin(cfg){const B='https://www.gstatic.com/firebasejs/10.12.2/',[A,Au,Fs]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
+ const app=A.initializeApp(cfg,'admin'),auth=Au.getAuth(app),db=Fs.getFirestore(app),col=()=>Fs.collection(db,'stats');
+ return{onAuth:cb=>Au.onAuthStateChanged(auth,u=>cb(u?{email:u.email,name:u.displayName}:null)),
+  signIn(){const p=new Au.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});return Au.signInWithPopup(auth,p).catch(e=>{if(e.code=='auth/popup-blocked')return Au.signInWithRedirect(auth,p);throw e})},
+  signOut:()=>Au.signOut(auth),
+  async getConfig(){const s=await Fs.getDoc(Fs.doc(db,'config','app'));return s.exists()?JSON.parse(s.data().json):{}},
+  saveConfig:json=>Fs.setDoc(Fs.doc(db,'config','app'),{json,ts:Date.now()}),
+  async counts(){const n=async(...w)=>(await Fs.getCountFromServer(Fs.query(col(),...w))).data().count,d0=new Date().setHours(0,0,0,0),wk=Date.now()-7*864e5,w=Fs.where;
+   const[total,signed,today,week,fresh,pwa,android,ios]=await Promise.all([n(),n(w('signed','==',true)),n(w('last','>=',d0)),n(w('last','>=',wk)),n(w('first','>=',wk)),n(w('pwa','==',true)),n(w('platform','==','android')),n(w('platform','==','ios'))]);
+   return{total,signed,today,week,fresh,pwa,android,ios}},
+  async recent(){return(await Fs.getDocs(Fs.query(col(),Fs.orderBy('last','desc'),Fs.limit(500)))).docs.map(d=>d.data())}}}
+async function loadStats(){const c=await AD.counts(),r=await AD.recent();ST={c,users:r.filter(x=>x.signed)};say('')}
+async function loadCfg(){CF=await AD.getConfig();CF.announce=CF.announce||{};CF.texts=CF.texts||{};CF.reflections=CF.reflections||[];CF.features=CF.features||{};say('')}
+
+// ===== الأقسام =====
+const TABS=[['users','المستخدمون'],['content','المحتوى'],['look','المظهر'],['deploy','النشر']];
+const need=()=>!cfgOn()?'<div class="card"><p>أكمل الإعداد أولاً.</p><button class="pr" data-a="tab" data-t="setup">فتح الإعداد</button></div>':!AUTH_READY?'<div class="card"><p class="mu">جارٍ التحقق…</p></div>':!USER?'<div class="card"><h2>دخول المالك</h2><p class="mu">ادخل بحساب Google الذي وضعته في قواعد الحماية.</p><button class="pr" data-a="in">الدخول باستخدام Google</button></div>':'';
+function vUsers(){const n=need();if(n)return n;if(!ST)return'<div class="card"><button class="pr" data-a="stats">عرض الأرقام</button></div>';
+ const c=ST.c,box=(v,l)=>'<div class="stat"><b>'+v+'</b><small>'+l+'</small></div>';
+ return'<div class="grid">'+box(c.total,'كل المستخدمين')+box(c.today,'نشطون اليوم')+box(c.week,'نشطون آخر 7 أيام')+box(c.fresh,'جدد آخر 7 أيام')+box(c.signed,'سجّلوا دخولهم')+box(c.total-c.signed,'ضيوف')+box(c.android+' / '+c.ios,'أندرويد / آيفون')+box(c.pwa,'ثبّتوا التطبيق')+'</div>'
+  +'<div class="row"><button data-a="stats">تحديث</button><button data-a="csv">تنزيل الأسماء CSV</button></div>'
+  +'<div class="card"><h2>المسجَّلون ('+ST.users.length+')</h2><input id="q" type="search" placeholder="ابحث بالاسم أو الإيميل" aria-label="بحث"><div id="ul">'+userList('')+'</div></div>'}
+function userList(q){const L=ST.users.filter(u=>!q||((u.name||'')+' '+(u.email||'')).toLowerCase().includes(q.toLowerCase()));
+ return L.length?L.map(u=>'<div class="u"><b>'+esc(u.name||'بلا اسم')+'</b><br><span dir="ltr">'+esc(u.email)+'</span><br><small>آخر فتح '+when(u.last)+' · '+(+u.days||0)+' يوم استخدام · '+(+u.done||0)+' حصة منجزة</small></div>').join(''):'<p class="mu">لا يوجد بعد.</p>'}
+function csv(){const q=v=>{let s=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
+ return'\ufeff'+[['الاسم','الإيميل','أول فتح','آخر فتح','أيام الاستخدام','الحصص المنجزة','الجهاز']].concat(ST.users.map(u=>[u.name,u.email,when(u.first),when(u.last),u.days,u.done,u.platform])).map(r=>r.map(q).join(',')).join('\r\n')}
+const FEATS=[['goals','خيوط الأهداف'],['audit','دقّق الحساب'],['prayer','مؤقّت الصلاة'],['reflections','العِبر والحِكم'],['upcoming','الأيام القادمة']];
+function vContent(){const n=need();if(n)return n;if(!CF)return'<div class="card"><button class="pr" data-a="cfg">تحميل المحتوى</button></div>';
+ const a=CF.announce,t=CF.texts,d=CF.defaults;
+ return'<div class="card"><h2>إعلان للطلاب</h2><label class="ck"><input type="checkbox" id="an_on"'+(a.on?' checked':'')+'> إظهار الإعلان</label><label for="an_t">العنوان</label><input id="an_t" maxlength="80" value="'+esc(a.title)+'"><label for="an_b">النص</label><textarea id="an_b" rows="3" maxlength="400">'+esc(a.body)+'</textarea><label for="an_tone">النوع</label><select id="an_tone">'+[['info','معلومة'],['good','خبر سار'],['warn','تنبيه']].map(([v,l])=>'<option value="'+v+'"'+(a.tone==v?' selected':'')+'>'+l+'</option>').join('')+'</select><label for="an_l">رابط (اختياري، يبدأ بـ https)</label><input id="an_l" class="ltr" value="'+esc(a.link)+'"></div>'
+  +'<div class="card"><h2>عبارات التحفيز اليومية</h2><small>عبارة في كل سطر. اتركها فارغة لتبقى العبارات الأصلية.</small><textarea id="daily" rows="5">'+esc((t.daily||[]).join('\n'))+'</textarea></div>'
+  +'<div class="card"><h2>العِبر والحِكم</h2><label for="rmode">عباراتك</label><select id="rmode"><option value="add">تُضاف إلى الأصلية</option><option value="replace"'+(CF.reflMode=='replace'?' selected':'')+'>تحلّ محل الأصلية</option></select>'
+  +CF.reflections.map((r,i)=>'<div class="u"><input data-rt="'+i+'" placeholder="عنوان (اختياري)" aria-label="عنوان العبرة '+(i+1)+'" value="'+esc(r.t)+'"><textarea data-rb="'+i+'" rows="3" aria-label="نص العبرة '+(i+1)+'">'+esc(r.b)+'</textarea><button data-a="rdel" data-i="'+i+'">حذف</button></div>').join('')+'<div class="row"><button data-a="radd">+ عبرة جديدة</button></div></div>'
+  +'<div class="card"><h2>شاشة الدخول</h2><label for="gk">السطر الصغير</label><input id="gk" maxlength="80" value="'+esc(t.gateKicker)+'" placeholder="خطة واضحة، وخطوة صغيرة كل يوم"><label for="gl">النص التعريفي</label><textarea id="gl" rows="3" maxlength="240">'+esc(t.gateLead)+'</textarea></div>'
+  +'<div class="card"><h2>الميزات</h2>'+FEATS.map(([k,l])=>'<label class="ck"><input type="checkbox" data-f="'+k+'"'+(CF.features[k]===false?'':' checked')+'> '+l+'</label>').join('')+'</div>'
+  +'<div class="card"><h2>ساعات الطالب الجديد</h2><label class="ck"><input type="checkbox" id="dfon"'+(d?' checked':'')+'> غيّر القيم التي يبدأ بها الطالب الجديد</label><div class="grid">'+[['s','أيام الدوام',4,0,14],['f','الجمعة',3,0,14],['a','السبت',4,0,14],['t','بداية الدراسة (الساعة)',15,6,21]].map(([k,l,v,lo,hi])=>'<div><label for="df_'+k+'">'+l+'</label><input id="df_'+k+'" type="number" inputmode="decimal" step="0.25" min="'+lo+'" max="'+hi+'" value="'+(d?+d[k]:v)+'"></div>').join('')+'</div></div>'
+  +'<button class="pr" data-a="pub">انشر للطلاب</button>'}
+// ما في الحقول يُنقل إلى CF قبل أي إعادة رسم حتى لا يضيع ما كُتب
+function readContent(){if(!CF||!$('an_on'))return;const a=CF.announce,v=id=>$(id).value.trim();
+ const next={on:$('an_on').checked,title:v('an_t'),body:v('an_b'),tone:$('an_tone').value,link:v('an_l')};
+ if(next.title!==(a.title||'')||next.body!==(a.body||'')||!a.id)next.id='a'+Date.now().toString(36);else next.id=a.id;CF.announce=next;
+ CF.texts={daily:$('daily').value.split('\n').map(x=>x.trim()).filter(Boolean),gateKicker:v('gk'),gateLead:v('gl')};
+ CF.reflMode=$('rmode').value;CF.reflections=CF.reflections.map((r,i)=>({t:document.querySelector('[data-rt="'+i+'"]').value.trim(),b:document.querySelector('[data-rb="'+i+'"]').value.trim()}));
+ CF.features={};document.querySelectorAll('[data-f]').forEach(c=>{if(!c.checked)CF.features[c.dataset.f]=false});
+ CF.defaults=$('dfon').checked?{s:+v('df_s'),f:+v('df_f'),a:+v('df_a'),t:+v('df_t')}:null}
+const PRESETS=[['الأصلي (النسيج)',null],['كحلي',{ac:'#1F2A56',gd:'#A9542F',bg:'#F4F1EA'}],['بنفسجي',{ac:'#43306E',gd:'#A75A2E',bg:'#F5F0FA'}],['بحري',{ac:'#0F4C5C',gd:'#A5532C',bg:'#EEF5F4'}]];
+const DEFT={ac:'#183D34',gd:'#B86F50',bg:'#F3EBDD'};
+const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(x=>x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4));return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const contrast=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const themeBad=t=>!t?'':contrast(t.ac,t.bg)<4.5?'اللون الأساسي قريب من لون الخلفية، والنص لن يُقرأ.':contrast(t.gd,t.bg)<3?'لون التمييز باهت على هذه الخلفية.':'';
+function vLook(){const n=need();if(n)return n;if(!CF)return'<div class="card"><button class="pr" data-a="cfg">تحميل الألوان الحالية</button></div>';
+ const t=CF.theme||DEFT,bad=themeBad(CF.theme);
+ return'<div class="card"><h2>قوالب جاهزة</h2><div class="row">'+PRESETS.map((p,i)=>'<button data-a="preset" data-i="'+i+'">'+p[0]+'</button>').join('')+'</div><div class="grid">'+[['ac','الأساسي'],['gd','التمييز'],['bg','الخلفية']].map(([k,l])=>'<div><label for="c_'+k+'">'+l+'</label><input type="color" id="c_'+k+'" data-c="'+k+'" value="'+esc(t[k])+'"></div>').join('')+'</div>'
+  +'<div class="pv" style="background:'+esc(t.bg)+';color:'+esc(t.ac)+'"><b>هكذا سيظهر التطبيق</b><br>خطوة صغيرة اليوم تقرّبك من الهدف.<br><span class="pb" style="background:'+esc(t.ac)+';color:'+esc(t.bg)+'">ابدأ جدول اليوم</span><i style="background:'+esc(t.gd)+'"></i></div>'
+  +(bad?'<div class="msg bad">'+bad+'</div>':'')+'<small>الوضع الليلي يأخذ نسخة أفتح من لونيك، وخلفيته تبقى داكنة.</small></div><button class="pr" data-a="pub"'+(bad?' disabled':'')+'>انشر للطلاب</button>'}
+function vDeploy(){if(!G)return'<div class="card"><p>اربط GitHub أولاً.</p><button class="pr" data-a="tab" data-t="setup">فتح الإعداد</button></div>';
+ let h='<div class="card"><h2>رفع تعديل على التطبيق</h2><p class="mu">اختر ملف ZIP للنسخة الجديدة. يُفحص أولاً، ولا يُنشر شيء قبل ضغطك «انشر».</p><input type="file" id="zip" accept=".zip,application/zip" aria-label="ملف ZIP">';
+ if(PKG){h+='<p><b>'+PKG.files.length+' ملفاً'+(PKG.ver?' · الإصدار '+esc(PKG.ver):'')+'</b></p>'+PKG.errs.map(x=>'<div class="msg bad">'+esc(x)+'</div>').join('')+PKG.warn.map(x=>'<div class="msg">'+esc(x)+'</div>').join('')+'<button class="pr" data-a="deploy"'+(PKG.errs.length?' disabled':'')+'>انشر على نفس الرابط</button>'}
+ h+='</div><div class="card"><h2>النسخ السابقة</h2>';
+ h+=!HIST?'<button data-a="hist">عرض السجل</button>':HIST.map((c,i)=>'<div class="u"><b>'+esc(c.commit.message.split('\n')[0])+'</b><br><small>'+when(Date.parse(c.commit.author.date))+'</small>'+(i?'<br><button data-a="back" data-sha="'+esc(c.sha)+'">ارجع لهذه النسخة</button>':'<br><small>✓ المنشورة الآن</small>')+'</div>').join('');
+ return h+'</div>'}
+function vSetup(){const step=(ok,t)=>'<div class="step'+(ok?' y':'')+'"><i>'+(ok?'✓':'○')+'</i><span>'+t+'</span></div>';
+ let h='<div class="card"><h2>حالة الإعداد</h2>'+step(!!G,'GitHub مربوط')+step(cfgOn(),'إعداد Firebase مضاف')+step(!!USER,'دخلت بحساب Google')+step(CHECK.rules===true,'قواعد الحماية تقبلك كمالك')+step(CHECK.anon===true,'تسجيل الضيوف المجهول مفعّل')+(cfgOn()?'<div class="row"><button data-a="check">افحص الآن</button></div>':'')+'</div>';
+ h+='<div class="card"><h2>1) GitHub</h2><label for="repo">المستودع (اسمك/الاسم)</label><input id="repo" class="ltr" placeholder="username/hadafak" value="'+esc(G&&G.repo)+'"><label for="tok">رمز الوصول (Fine-grained token)</label><input id="tok" class="ltr" type="password" autocomplete="off" placeholder="'+(G?'محفوظ على هذا الجهاز':'github_pat_…')+'"><small>يُحفظ على جهازك فقط. أعطه صلاحية Contents لهذا المستودع وحده.</small><div class="row"><button data-a="gh">ربط</button>'+(G?'<button data-a="ghx">انسَ الرمز</button>':'')+'</div></div>';
+ h+='<div class="card"><h2>2) Firebase</h2>'+(cfgOn()?'<p>مضاف ✓ <small dir="ltr">'+esc(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.projectId)+'</small></p>':'')+'<label for="fbc">الصق إعداد تطبيق الويب من Firebase</label><textarea id="fbc" class="ltr" rows="7" placeholder="const firebaseConfig = { apiKey: …, authDomain: …, projectId: …, appId: … };"></textarea><div class="row"><button data-a="fbsave">احفظه وانشره</button></div></div>';
+ const pid=window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.projectId;
+ h+='<div class="card"><h2>3) قفل المالك</h2>'+(USER?'<p>القواعد ستجعل <b dir="ltr">'+esc(USER.email)+'</b> المالك الوحيد.</p><button class="pr" data-a="rules">انسخ قواعد الحماية</button><textarea id="rulesbox" class="ltr" rows="5" readonly aria-label="قواعد الحماية">'+esc(RULES.replace('OWNER_EMAIL',USER.email))+'</textarea>'+(pid?'<p><a target="_blank" rel="noopener" href="https://console.firebase.google.com/project/'+encodeURIComponent(pid)+'/firestore/rules">افتح صفحة القواعد</a> ثم الصق فوق الموجود واضغط Publish.</p>':''):'<p class="mu">ادخل بحساب Google أولاً، فتُكتب القواعد بإيميلك تلقائياً.</p>'+(cfgOn()?'<button data-a="in">الدخول باستخدام Google</button>':''))+'</div>';
+ return h}
+function render(){const views={users:vUsers,content:vContent,look:vLook,deploy:vDeploy,setup:vSetup};
+ $('nav').innerHTML=TABS.map(([k,l])=>'<button data-a="tab" data-t="'+k+'"'+(TAB==k?' aria-current="page"':'')+'>'+l+'</button>').join('');
+ $('who').innerHTML='<button data-a="tab" data-t="setup">الإعداد</button>'+(USER?' <button data-a="out">خروج</button>':'');
+ $('m').innerHTML=(MSG?'<div class="msg'+(BAD?' bad':'')+'" role="status">'+esc(MSG)+'</div>':'')+views[TAB]()}
+async function connect(){if(!cfgOn()){AUTH_READY=true;return}
+ AD=window.__ADMIN_ADAPTER__||await fbAdmin(window.FIREBASE_CONFIG);
+ AD.onAuth(u=>{USER=u;AUTH_READY=true;ST=null;CF=null;render()})}
+async function check(){CHECK={};if(USER){try{await AD.counts();CHECK.rules=true}catch(e){CHECK.rules=false}}
+ if(window.__ADMIN_ADAPTER__)CHECK.anon=true;else{const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+window.FIREBASE_CONFIG.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:'{"returnSecureToken":true}'});CHECK.anon=r.ok}
+ say(CHECK.rules&&CHECK.anon?'كل شيء جاهز.':'بقيت خطوات غير مكتملة.',!(CHECK.rules&&CHECK.anon))}
+function parseCfg(t){const o={};t.replace(/["']?(apiKey|authDomain|projectId|appId|storageBucket|messagingSenderId)["']?\s*:\s*["']([^"'\n<>]+)["']/g,(q,k,v)=>{o[k]=v});if(!o.apiKey||!o.authDomain||!o.projectId||!o.appId)throw new Error('الإعداد ناقص: يلزم apiKey و authDomain و projectId و appId.');return o}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled||BUSY)return;const a=b.dataset.a;
+ if(a!='rules')readContent();
+ if(a=='tab'){TAB=b.dataset.t;say('');render();if(!BUSY){if(TAB=='users'&&USER&&!ST)run('نجلب الأرقام',loadStats);if((TAB=='content'||TAB=='look')&&USER&&!CF)run('نحمّل المحتوى',loadCfg)}}
+ else if(a=='in')run('ندخلك',async()=>{await AD.signIn();say('')});
+ else if(a=='out')run('نخرج',async()=>{await AD.signOut();say('')});
+ else if(a=='stats')run('نجلب الأرقام',loadStats);
+ else if(a=='cfg')run('نحمّل المحتوى',loadCfg);
+ else if(a=='csv'){const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([csv()],{type:'text/csv;charset=utf-8'}));l.download='hadafak-users.csv';document.body.appendChild(l);l.click();l.remove()}
+ else if(a=='radd'){CF.reflections.push({t:'',b:''});render()}
+ else if(a=='rdel'){CF.reflections.splice(+b.dataset.i,1);render()}
+ else if(a=='preset'){CF.theme=PRESETS[+b.dataset.i][1]&&Object.assign({},PRESETS[+b.dataset.i][1]);say('');render()}
+ else if(a=='pub'){const bad=themeBad(CF.theme);if(bad){say(bad,true);return render()}run('ننشر',async()=>{const out=Object.assign({},CF,{reflections:CF.reflections.filter(r=>r.b)});await AD.saveConfig(JSON.stringify(out));say('✓ نُشر. يظهر للطلاب عند فتحهم التطبيق (خلال دقائق).')})}
+ else if(a=='gh'){const repo=$('repo').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/\/$|\.git$/g,''),token=$('tok').value.trim()||(G&&G.token)||'';
+  if(!/^[\w.-]+\/[\w.-]+$/.test(repo)||!token){say('اكتب المستودع بصيغة اسمك/الاسم، ثم الصق الرمز.',true);return render()}
+  run('نفحص الربط',async()=>{const prev=G;G={repo,token,branch:'main'};try{const r=await gh('');G.branch=r.default_branch||'main';await repoState()}catch(x){G=prev;throw x}save('adm_gh',G);say('✓ GitHub مربوط.')})}
+ else if(a=='ghx'){try{localStorage.removeItem('adm_gh')}catch(x){}G=null;HIST=null;say('حُذف الرمز من هذا الجهاز.');render()}
+ else if(a=='fbsave'){const raw=$('fbc').value;run('نحفظ الإعداد',async()=>{const c=parseCfg(raw);const n=await commitFiles([{path:'firebase-config.js',bytes:new TextEncoder().encode('// أضافته لوحة التحكم\nwindow.FIREBASE_CONFIG = '+JSON.stringify(c,null,2)+';\n')}],'إعداد Firebase من لوحة التحكم');say(n?'✓ رُفع الإعداد. انتظر دقيقة ثم أعد فتح هذه الصفحة.':'الإعداد نفسه منشور من قبل.')})}
+ else if(a=='rules'){const t=$('rulesbox');const done=()=>{say('✓ نُسخت القواعد. الصقها في Firebase واضغط Publish.');render()};const manual=()=>{t.focus();t.select();say('حدّد النص كله في المربع وانسخه يدوياً.');};(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(done,manual)}
+ else if(a=='check')run('نفحص',check);
+ else if(a=='hist')run('نجلب السجل',async()=>{HIST=await gh('/commits?per_page=10&sha='+G.branch);say('')});
+ else if(a=='deploy'){if(PKG&&!PKG.errs.length&&confirm('سيُستبدل التطبيق المنشور بهذه النسخة. متابعة؟'))run('نرفع الملفات',deploy)}
+ else if(a=='back'){if(confirm('سيرجع التطبيق المنشور إلى تلك النسخة. متابعة؟')){const sha=b.dataset.sha;run('نرجع للنسخة',async()=>{await rollback(sha);HIST=null;say('✓ رجعنا. يظهر على الرابط خلال دقيقة تقريباً.')})}}
+});
+document.addEventListener('change',e=>{if(e.target.id=='zip'){const f=e.target.files[0];if(!f)return;run('نفحص الملف',async()=>{PKG=null;PKG=await inspectZip(await f.arrayBuffer());say('')})}
+ else if(e.target.dataset.c){CF.theme=Object.assign({},CF.theme||DEFT,{[e.target.dataset.c]:e.target.value.toUpperCase()});render()}});
+document.addEventListener('input',e=>{if(e.target.id=='q')$('ul').innerHTML=userList(e.target.value)});
+render();connect().then(render,e=>{AUTH_READY=true;say('تعذّر تحميل خدمة الدخول. تحقّق من الإنترنت.',true);render()});
+</script>
+</body>
+</html>
