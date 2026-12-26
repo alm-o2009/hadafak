@@ -1830,6 +1830,117 @@ body .rc-an{position:relative;border-inline-start:5px solid var(--c,var(--ac));p
 .rc-an a{color:var(--ac);font-weight:700}
 .rc-x{position:absolute;top:6px;inset-inline-end:6px;width:38px;height:38px;padding:0;border:0;background:transparent;color:var(--mu);font-size:1.4rem;line-height:1}
 </style>
+<style id="mr-v205">
+/* ===== 20.5 — لوحة «جدولي اليوم» + اختيار المهمة + الاستراحة ===== */
+@property --tdy-a{syntax:'<angle>';inherits:false;initial-value:200deg}
+
+/* ١) اللوحة: إطار خيطٍ ذهبيّ يدور حولها، وزرّ واحد واضح */
+#app.dash>.cta.tdy{order:2;margin-block:4px 8px}
+#app.dash>.runcard{order:3}
+#app .card.tdy,#app .card.tdy:hover{position:relative;padding:3px;border:0;border-radius:32px;overflow:visible;color:#F3EBDD;
+  background:conic-gradient(from var(--tdy-a),#8a6a2f,#DDBD76 12%,#FFF0C4 17%,#DDBD76 22%,#B86F50 38%,#6d5326 50%,#DDBD76 62%,#FFF0C4 67%,#DDBD76 72%,#B86F50 88%,#8a6a2f);
+  animation:tdySpin 7s linear infinite;box-shadow:0 26px 50px -22px rgba(14,33,28,.85),0 0 34px -6px rgba(221,189,118,.6)}
+@keyframes tdySpin{from{--tdy-a:0deg}to{--tdy-a:360deg}}
+.tdy-go{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;width:100%;padding:22px 18px 18px;border-radius:29px;cursor:pointer;text-align:start;position:relative;isolation:isolate;overflow:hidden;
+  background:radial-gradient(75% 55% at 100% 0%,rgba(221,189,118,.34),transparent 70%),radial-gradient(70% 50% at 0% 100%,rgba(184,111,80,.38),transparent 70%),linear-gradient(165deg,#22564A 0%,#163A31 55%,#0D241F 100%)}
+#app .tdy-go:hover,#app .tdy-go:hover:not(:disabled){background:radial-gradient(75% 55% at 100% 0%,rgba(221,189,118,.34),transparent 70%),radial-gradient(70% 50% at 0% 100%,rgba(184,111,80,.38),transparent 70%),linear-gradient(165deg,#22564A 0%,#163A31 55%,#0D241F 100%)}
+button.tdy-go{transition:transform .16s var(--ease)}button.tdy-go:active{transform:scale(.975)}
+.tdy-go:focus-visible{outline:3px solid #fff;outline-offset:-6px}
+/* قوس الباب (هوية الشعار) خلف المحتوى */
+.tdy-go::before{content:"";position:absolute;z-index:-1;inset-inline-end:-34px;top:-30px;width:170px;height:220px;border-radius:999px 999px 0 0;border:1.5px solid rgba(221,189,118,.2);box-shadow:0 0 0 16px rgba(221,189,118,.05),0 0 0 34px rgba(221,189,118,.035);-webkit-mask-image:linear-gradient(180deg,#000 30%,transparent 92%);mask-image:linear-gradient(180deg,#000 30%,transparent 92%)}
+.tdy-head{display:flex;align-items:center;gap:14px}
+.tdy-arch{position:relative;flex:none;display:grid;place-items:center;width:62px;height:74px;border-radius:999px 999px 16px 16px;background:linear-gradient(180deg,#FFE9B3,#DDBD76 60%,#C99F52);color:#183D34;box-shadow:0 10px 22px -8px rgba(0,0,0,.6),0 0 0 4px rgba(221,189,118,.2)}
+.tdy-arch svg{width:30px;height:30px;fill:currentColor}.tdy-arch svg.ic{fill:none;stroke:currentColor;stroke-width:2.6}
+.tdy-tt{display:grid;gap:2px;min-width:0}
+#app .tdy .tdy-tt small{font:700 15px/1.5 var(--f-ui);color:#DDBD76}
+.tdy-tt b{font:600 27px/1.35 var(--f-disp);color:#FFF9EC;text-wrap:balance}
+.tdy-next{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;background:#FBF7EE;color:#183D34;box-shadow:0 12px 24px -16px rgba(0,0,0,.7)}
+.tdy-ic{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:999px 999px 12px 12px;background:color-mix(in srgb,var(--c,#183D34) 16%,#FBF7EE);color:var(--c,#183D34);font-size:22px}
+.tdy-ic .si{width:1.3em;height:1.3em;color:var(--c,#183D34)}
+.tdy-nx{display:grid;min-width:0}
+#app .tdy .tdy-nx small{font:500 12.5px/1.6 var(--f-ui);color:#56695F}
+.tdy-nx b{font:700 16.5px/1.5 var(--f-ui);color:#183D34;overflow-wrap:anywhere}
+.tdy-stats{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);text-align:center}
+.tdy-stats>span{display:grid;gap:0;padding-inline:4px}.tdy-stats>span+span{border-inline-start:1px solid rgba(243,235,221,.18)}
+.tdy-stats b{font:600 23px/1.4 var(--f-disp);color:#FFF9EC;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tdy-stats b.tdy-end{font-size:20px;line-height:1.6}
+#app .tdy .tdy-stats small,#app .tdy .tdy-pc small{font:500 12px/1.5 var(--f-ui);color:#C9D3C4}
+.tdy-prog{display:grid;gap:6px}
+.tdy-pc{display:flex;justify-content:space-between;align-items:center}
+#app .tdy .tdy-pc em{font:600 17px/1 var(--f-disp);font-style:normal;color:#DDBD76}
+.tdy-btn{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:12px;min-height:60px;border-radius:999px;background:linear-gradient(180deg,#FFE7AE,#DDBD76 55%,#CFA95F);color:#12302A;font:700 20px/1.4 var(--f-ui);box-shadow:0 5px 0 #8a6a2f,0 16px 26px -12px rgba(0,0,0,.7)}
+.tdy-btn i{font-style:normal;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#183D34;color:#FFE7AE;font-size:20px;line-height:1;animation:tdyNudge 1.6s ease-in-out infinite}
+.tdy-btn::after{content:"";position:absolute;top:-20%;bottom:-20%;width:46px;left:-70px;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);animation:tdyShine 3.4s ease-in-out infinite}
+@keyframes tdyShine{0%,55%{left:-70px}100%{left:115%}}
+@keyframes tdyNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(-5px)}}
+.tdy.is-now .tdy-arch{animation:tdyBeat 1.5s ease-in-out infinite}
+@keyframes tdyBeat{0%,100%{box-shadow:0 0 0 4px rgba(221,189,118,.2)}50%{box-shadow:0 0 0 12px rgba(221,189,118,.06)}}
+#app .card.tdy.is-rest,#app .card.tdy.is-rest:hover{animation:none;box-shadow:var(--sh)}
+.tdy.is-rest .tdy-go{cursor:default}
+:root[data-theme="dark"] #app .card.tdy{box-shadow:0 0 40px -6px rgba(221,189,118,.55)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) #app .card.tdy{box-shadow:0 0 40px -6px rgba(221,189,118,.55)}}
+.tdy-wipe{position:fixed;inset:0;z-index:120;background:radial-gradient(60% 40% at 50% 45%,rgba(221,189,118,.3),transparent),#163A31;animation:tdyWipe .75s var(--ease) both}
+@keyframes tdyWipe{0%{clip-path:circle(0 at var(--x) var(--y));opacity:1}40%,55%{clip-path:circle(150% at var(--x) var(--y));opacity:1}100%{clip-path:circle(150% at var(--x) var(--y));opacity:0}}
+
+/* ٢) شاشة جدول اليوم: المقترحة أولاً ثم القائمة */
+.sx-hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:18px;border-radius:28px;color:#F3EBDD;border:1.5px solid rgba(221,189,118,.65);
+  background:radial-gradient(80% 60% at 100% 0%,color-mix(in srgb,var(--c,#DDBD76) 40%,transparent),transparent 70%),linear-gradient(165deg,#22564A,#163A31 55%,#0D241F);box-shadow:0 22px 40px -24px rgba(14,33,28,.85)}
+.sx-kick{display:flex;justify-content:space-between;align-items:center;gap:10px;font:700 14px/1.5 var(--f-ui);color:#DDBD76}
+.sx-kick b{font-weight:600;color:#C9D3C4}
+.sx-row{display:flex;align-items:center;gap:14px}
+.sx-ic{flex:none;display:grid;place-items:center;width:58px;height:66px;border-radius:999px 999px 14px 14px;background:#FBF7EE;color:var(--c,#183D34);font-size:28px}
+.sx-ic .si{width:1.3em;height:1.3em;color:var(--c,#183D34)}
+.sx-tx{display:grid;min-width:0}
+.sx-hero .sx-tx small,.sx-hero .sx-hint,.sx-hero .sx-sub{color:#C9D3C4;font:500 13px/1.7 var(--f-ui);margin:0}
+.sx-tx b{font:600 23px/1.4 var(--f-disp);color:#FFF9EC;overflow-wrap:anywhere}
+.sx-hero .sx-go{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;min-height:58px;padding:6px 14px;text-align:center;border-radius:999px;background:linear-gradient(180deg,#FFE7AE,#DDBD76 55%,#CFA95F);color:#12302A;font:700 18px/1.4 var(--f-ui);box-shadow:0 4px 0 #8a6a2f}
+.sx-hero .sx-go svg{width:22px;height:22px;fill:currentColor;flex:none}
+.sx-hero .sx-go:active{transform:translateY(2px);box-shadow:0 2px 0 #8a6a2f}
+.sx-hero .sx-go:focus-visible,.sx-hero .sx-link:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.sx-hero .sx-hint{text-align:center}
+.sx-hero .sx-link{all:unset;cursor:pointer;justify-self:center;padding:6px 12px;font:600 14px var(--f-ui);color:#FFF9EC;text-decoration:underline;text-underline-offset:4px}
+.sx-clock{direction:ltr;font:400 34px/1 MrDigits,var(--f-disp);color:#FFF9EC!important;font-variant-numeric:tabular-nums}
+.sx-kick span{display:inline-flex;align-items:center;gap:8px}.sx-kick .ic{width:20px;height:20px}
+.sx-prog{display:grid;gap:6px;padding:4px 6px;margin-block:4px}
+.sx-prog>div{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13.5px;color:var(--mu)}
+.sx-prog b{color:var(--tx)}.sx-prog em{font:600 17px/1 var(--f-disp);font-style:normal;color:var(--tx)}
+.sx-bar{display:block;height:9px;border-radius:99px;background:var(--stitch-off,var(--ln));overflow:hidden}.sx-bar i{display:block;height:100%;border-radius:99px;background:var(--copper)}
+
+#app .sch-list .sch-card{padding:0;gap:0;overflow:visible;border-inline-start:5px solid var(--c,var(--ac))}
+#app .sch-list .sch-main{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;padding:12px 12px 8px;cursor:pointer}
+#app .sch-list .sch-main:active{transform:scale(.98)}
+.sch-bd .chip{justify-self:start;font-style:normal;margin-bottom:2px}
+.sch-go{display:grid;justify-items:center;gap:2px}
+.sch-go>span{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--ac);color:var(--on);box-shadow:0 8px 16px -8px rgba(14,33,28,.7)}
+.sch-go svg{width:24px;height:24px;fill:currentColor}
+.sch-go small{font:700 12px/1.4 var(--f-ui);color:var(--tx)}
+.sch-card.st-next .sch-go>span,.sch-card.st-late .sch-go>span{background:#DDBD76;color:#183D34;box-shadow:0 0 0 5px color-mix(in srgb,#DDBD76 32%,transparent)}
+.sch-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 14px 4px;border-top:1px solid var(--hair);margin-inline:0}
+.sch-when{font-size:13px;color:var(--mu);font-variant-numeric:tabular-nums}
+#app .sch-more{min-height:40px;padding:4px 6px;background:none;border:0;box-shadow:none;color:var(--mu);font:600 13px var(--f-ui)}
+#app .sch-more b{font-size:18px}
+.sch-menu{display:flex;gap:8px;padding:0 12px 12px}
+#app .sch-menu button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:14px;background:var(--bg);color:var(--tx);border:1px solid var(--hair);box-shadow:none;font:700 14px var(--f-ui)}
+.sch-menu .ic{width:18px;height:18px}
+.sch-br .ic{width:16px;height:16px;vertical-align:-3px}
+.sx-none{text-align:center}
+
+/* ٣) شاشة الاستراحة */
+.brk-next{display:flex;align-items:center;gap:12px;width:min(100%,420px);box-sizing:border-box;padding:12px 14px;border-radius:20px;text-align:start;background:rgba(243,235,221,.1);border:1px solid rgba(243,235,221,.18)}
+.brk-next>span:last-child{display:grid;min-width:0}
+.brk-next small{color:var(--sage-l);font-size:12.5px}.brk-next b{color:var(--ivory);overflow-wrap:anywhere}
+.brk-ic{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:999px 999px 12px 12px;background:rgba(243,235,221,.14);font-size:22px}
+.brk .fx-b.pur{font-size:16px}
+
+@media(prefers-reduced-motion:reduce){#app .card.tdy,.tdy-btn::after,.tdy-btn i,.tdy.is-now .tdy-arch{animation:none}.tdy-btn::after{display:none}}
+:root[data-rm] .tdy-btn::after{display:none}
+
+/* التحويم يعلق على الجوال بعد اللمس: لا يغيّر ألوان الأزرار الجديدة */
+#app .sx-hero .sx-go,#app .sx-hero .sx-go:hover:not(:disabled){background:linear-gradient(180deg,#FFE7AE,#DDBD76 55%,#CFA95F);color:#12302A;border:0}
+#app .sx-hero .sx-link,#app .sx-hero .sx-link:hover:not(:disabled){background:none;border:0}
+#app .sch-list .sch-main:hover:not(:disabled),#app .sch-list .sch-more:hover:not(:disabled){background:none;border-color:transparent}
+#app .sch-menu button:hover:not(:disabled){background:var(--bg);border-color:var(--hair)}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><defs><radialGradient id="hd-bg" cx=".30" cy=".22" r="1.1"><stop offset="0" stop-color="#2D6757"/><stop offset=".5" stop-color="#1A4338"/><stop offset="1" stop-color="#0D2822"/></radialGradient>
@@ -2162,7 +2273,7 @@ const sameDay=(ts,d)=>TM.sameDay(ts,d);
 function save(){S.ts=Date.now();if(S.chg.length>200)S.chg.splice(0,S.chg.length-200);if(S.ev&&S.ev.length>5000)S.ev.splice(0,S.ev.length-5000);if(!sv('sp4',S))saveFail();CL.rev++;markDirty();cloudSoon()}
 function setDone(id,v){if(!IM[id])return;dpEnsure(plan(st0()));const at=Date.now();
  if(v){if(S.done[id])return;if(T.id==id)tend(1);const pd=earlyOf(id);S.done[id]=at;evAdd(id,'d',at,pd?{e:1,pd}:null);note((pd?'إكمال مبكر: ':'إكمال: ')+IM[id].t)}
- else{if(!S.done[id])return;dmReopen(S.done[id]);delete S.done[id];evAdd(id,'r',at);note('إلغاء الإكمال: '+IM[id].t)}
+ else{if(!S.done[id])return;dmReopen(S.done[id]);delete S.done[id];evAdd(id,'r',at);if(flGet()&&FL.rl)flSet({rl:FL.rl.filter(x=>x[0]!==id)});note('إلغاء الإكمال: '+IM[id].t)}
  S.mt[id]=at;save();syncAlarmsSoon();const cel=dayCheck(true);render();
  if(cel)celShow();else toast(v?'تم إكمال المهمة: '+IM[id].t:'أُعيدت إلى المهام الحالية: '+IM[id].t,id,!v)}
 function postpone(id){if(!IM[id]||S.done[id])return;if(T.id==id)tend(1);S.pz[id]=nx(today()).getTime();S.mt[id]=Date.now();note('تأجيل: '+IM[id].t);save();syncAlarmsSoon();dayCheck(false);render()}
@@ -2413,7 +2524,7 @@ const sFld=(k,l,hint,step)=>'<label for="c'+k+'">'+l+(hint?'<br><small class="mu
 function prevInfo(){const p=ld('sp4_prev',null);if(!p||typeof p!='object'||validate(p))return null;return{nd:Object.keys(p.done).filter(k=>IM[k]).length,nl:p.log.length,ts:+p.ts||0}}
 /* ===== إعدادات مرتّبة في أقسام + نقل بيانات نصي + عن التطبيق ===== */
 const LOGO='<svg viewBox="0 0 512 512" aria-hidden="true" focusable="false"><rect width="512" height="512" rx="116" fill="#F3EBDD"/><rect x="3" y="3" width="506" height="506" rx="113" fill="none" stroke="#183D34" stroke-opacity=".2" stroke-width="6"/><g transform="translate(93.228 66.560) scale(0.53514)"><path d="M304.03 0.15C316.37 24.77 334.77 43.28 359.23 55.70C334.77 68.11 316.37 86.63 304.03 111.24C291.69 86.63 273.29 68.11 248.83 55.70C273.29 43.28 291.69 24.77 304.03 0.15Z" fill="#D99F52"/><path d="M265.00 112.48L304.07 137.17L343.64 112.28C350.91 107.70 377.70 111.21 384.41 115.71L478.14 178.66C479.14 179.33 478.63 181.06 479.26 182.08C479.75 182.88 481.45 182.90 481.45 183.84L481.52 266.20L329.81 167.96C329.07 167.48 328.00 168.72 327.19 168.36C312.42 161.74 297.76 161.04 282.80 167.54C281.45 168.12 279.67 167.30 278.44 168.10L128.13 265.70L128.06 184.13C128.06 182.62 130.04 181.85 130.91 180.62C131.76 179.41 131.70 177.50 132.93 176.67L223.26 115.80C229.80 111.39 257.94 108.01 265.00 112.48Z" fill="#194134"/><path d="M322.86 185.12L478.73 284.82C480.38 285.88 481.60 288.00 481.60 289.96L481.55 379.86C481.55 380.78 472.05 374.88 471.30 374.38C464.65 369.94 458.10 365.33 451.47 360.85C431.85 347.58 412.38 334.08 392.65 320.97C357.41 297.54 322.01 274.04 285.43 252.74C273.04 245.52 260.72 238.17 248.09 231.36C242.57 228.39 236.42 226.21 231.12 222.86C230.84 222.69 228.78 220.82 229.58 220.32L288.67 183.47C294.02 180.14 317.73 181.83 322.86 185.12Z" fill="url(#hdxg2)"/><path d="M110.30 195.63L110.30 276.36L23.90 336.56C23.64 336.74 21.45 340.80 20.32 341.82C20.22 341.91 17.14 344.34 17.14 343.05L16.94 264.83C16.91 255.99 35.69 226.55 43.34 222.24L100.58 189.95C104.92 187.50 110.30 190.64 110.30 195.63Z" fill="#8A967D"/><path d="M507.62 191.18L565.81 225.48C572.30 229.30 590.50 259.54 590.50 266.97L590.48 344.91C590.48 346.13 587.30 343.66 587.17 343.55C585.68 342.25 583.50 338.28 582.77 337.75L499.09 277.04L499.07 196.07C499.07 191.68 503.84 188.96 507.62 191.18Z" fill="#C17843"/><path d="M217.64 233.67L287.02 272.86C287.44 273.10 286.95 273.83 286.86 274.31C286.56 276.01 268.37 286.30 265.55 288.02C250.78 297.07 236.09 306.29 221.47 315.58C177.03 343.82 132.74 372.32 88.60 401.02C67.32 414.87 44.43 427.99 25.72 445.29C19.54 451.01 14.16 457.17 9.13 463.92C8.09 465.33 0.85 477.26 0.85 474.11L0.92 400.42C0.93 385.73 22.88 359.68 34.27 350.24C72.80 318.29 118.29 292.55 160.46 265.65C168.62 260.45 210.84 229.83 217.64 233.67Z" fill="#B56837"/><path d="M308.21 285.50L481.22 400.81C484.74 403.16 488.70 420.56 484.46 423.43L435.01 456.89C434.24 457.41 433.23 455.70 432.36 456.03C431.74 456.27 431.20 457.41 430.65 457.04L312.23 377.54C310.60 376.44 299.29 375.40 297.55 376.54L129.70 486.34L129.71 398.62C129.71 397.43 131.44 396.92 131.99 395.86C132.54 394.82 132.08 393.13 133.07 392.49L302.35 284.45C304.02 283.39 306.56 284.40 308.21 285.50Z" fill="url(#hdxg6)"/><path d="M592.03 462.03L513.72 514.98L445.42 467.87L502.11 420.90L577.64 365.92C578.15 365.56 580.51 361.48 581.75 360.40C610.05 379.47 615.13 429.11 596.00 455.87C595.19 457.00 592.55 461.67 592.03 462.03Z" fill="url(#hdxg7)"/><path d="M112.35 407.09L112.32 493.10C112.32 498.73 97.75 505.89 93.58 508.60C74.19 521.22 53.33 533.12 35.74 548.21C26.59 556.06 18.33 564.83 11.55 574.82C9.30 578.13 7.16 581.54 5.19 585.02C4.92 585.49 0.92 591.01 0.92 590.13L0.93 512.98C0.93 511.24 4.05 504.79 4.85 502.32C15.35 469.88 42.71 450.89 70.03 433.22C79.28 427.24 88.58 421.29 97.71 415.14C101.10 412.86 106.25 407.84 110.33 407.18C111.00 407.07 112.35 406.42 112.35 407.09Z" fill="url(#hdxg9)"/><path d="M214.71 453.42L214.70 557.10C214.70 558.33 212.84 558.78 212.31 559.88C211.52 561.53 211.74 563.93 210.23 564.96L138.35 613.88C135.20 616.03 130.92 613.77 130.92 609.96L130.88 511.42C130.87 510.22 132.64 509.72 133.14 508.63C133.66 507.52 132.95 505.72 133.98 505.06L214.71 453.42Z" fill="url(#hdxg10)"/><path d="M392.50 453.06L580.96 582.97C581.51 583.34 580.66 584.30 580.80 584.95C581.15 586.69 606.23 614.28 606.23 629.93L606.22 707.84L397.40 565.68C397.07 565.46 394.73 559.85 394.32 558.86C393.99 558.06 392.48 557.86 392.48 556.99L392.50 453.06Z" fill="#183F32"/><path d="M606.24 472.29L606.21 589.91C606.21 590.65 600.75 584.43 600.32 583.83C598.67 581.53 592.68 571.91 591.61 571.12L528.76 524.67L606.24 472.29Z" fill="#E0AC60"/><path d="M112.77 518.16L112.64 622.59C112.64 623.12 107.45 633.84 106.99 634.15L0.85 705.72L0.97 630.00C0.97 627.58 4.23 620.46 5.22 617.38C15.85 584.18 41.36 563.32 69.33 544.78C78.79 538.51 88.33 532.38 97.80 526.14C101.72 523.56 105.97 519.70 110.42 518.13C110.75 518.01 112.77 517.59 112.77 518.16Z" fill="url(#hdxg13)"/><path d="M276.24 539.18L331.17 539.17C332.09 539.17 338.27 546.45 339.43 547.56C339.53 547.65 343.72 552.05 342.22 552.04L264.92 551.93C263.48 551.93 267.73 547.35 267.87 547.22C269.13 546.03 274.98 539.18 276.24 539.18Z" fill="url(#hdxg14)"/><path d="M375.31 583.51L232.05 583.47C231.01 583.47 237.26 576.59 237.74 576.13C240.16 573.79 248.30 563.70 251.44 563.70L356.21 563.62C356.85 563.62 356.72 564.81 357.13 565.29C360.21 568.98 365.49 572.41 369.13 575.79C369.68 576.30 376.41 583.51 375.31 583.51Z" fill="#184034"/><path d="M420.60 626.31L187.13 626.30C186.57 626.30 187.12 625.17 187.26 624.63C188.03 621.64 194.22 617.76 196.44 615.67C199.51 612.79 213.48 598.35 216.53 598.34L391.42 598.34C393.22 598.34 409.02 613.39 411.57 615.79C413.66 617.77 419.98 622.03 420.58 624.86C420.68 625.33 421.09 626.31 420.60 626.31Z" fill="#184134"/><path d="M444.73 647.23L490.63 690.57L116.75 690.56L162.54 647.30C163.18 646.70 164.38 647.67 165.17 647.30C166.51 646.69 172.02 643.62 172.73 643.62L435.53 643.60C437.04 643.60 437.91 645.56 439.33 646.10C441.05 646.74 443.39 645.97 444.73 647.23Z" fill="#194134"/><path d="M498.50 296.13L575.89 351.57C577.18 352.49 580.42 357.64 581.91 359.55C581.39 360.73 579.85 366.38 579.03 366.95L504.55 418.56C501.96 420.36 498.50 409.66 498.50 408.97L498.50 296.13Z" fill="url(#hdxg8)"/></g></svg>';
-const APPVER='20.4';const ARCHOK='<svg class="arch-ok" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="38" fill="none" stroke="#F3EBDD" stroke-width="6"/><circle cx="48" cy="48" r="38" fill="none" stroke="#17382F" stroke-width="1.6" stroke-dasharray="3.6 3.2" stroke-linecap="round" opacity=".45"/><circle cx="48" cy="48" r="25.5" fill="none" stroke="#DDBD76" stroke-width="6"/><circle cx="48" cy="48" r="14" fill="#B86F50"/><path d="M41.6 48.6l4.8 4.8 8.6-10.4" stroke="#F3EBDD" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>';
+const APPVER='20.5';const ARCHOK='<svg class="arch-ok" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="38" fill="none" stroke="#F3EBDD" stroke-width="6"/><circle cx="48" cy="48" r="38" fill="none" stroke="#17382F" stroke-width="1.6" stroke-dasharray="3.6 3.2" stroke-linecap="round" opacity=".45"/><circle cx="48" cy="48" r="25.5" fill="none" stroke="#DDBD76" stroke-width="6"/><circle cx="48" cy="48" r="14" fill="#B86F50"/><path d="M41.6 48.6l4.8 4.8 8.6-10.4" stroke="#F3EBDD" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>';
 let SO={};
 const flat=h=>h.replace(/^<div class="card"><b>[^<]*<\/b>(<br>)?/,'<div class="card">');
 function secHTML(k,icn,title,desc,body){return'<details class="card sec" data-sec="'+k+'"'+(SO[k]?' open':'')+'><summary><span class="sic">'+ic(icn)+'</span><span class="stt"><b>'+title+'</b><small>'+desc+'</small></span></summary><div class="sbody">'+body+'</div></details>'}
@@ -2954,7 +3065,7 @@ if(d.act&&navigator.vibrate&&UI.hp!==0&&/^(done|start|end|reopen|undo|pause)$/.t
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();IP=e;if(TAB==5)render()});addEventListener('appinstalled',()=>{IP=null});
 setInterval(()=>{const v=$('rgv');if(!v||document.hidden)return;const d=today(),h=hrsOn(d),g=tgtOn(d),t=$('rgt');v.style.strokeDashoffset=roff(h,g);if(t)t.textContent=rgT(h,g);const q=$('rgs');if(q)q.textContent=rgS(h,g)},5000);
 thApply(TH());
-setInterval(()=>{TM.reanchor(T,Date.now());if(T.st=='run'&&T.phase=='study'&&T.expected>0&&cur()>=T.expected)focusElapsed();else if(T.st=='run'&&T.phase=='break'&&T.expected>0&&cur()>=T.expected)finishBreak();if(T.phase=='confirm')completionPrompt();const el=$('tm');if(el&&(T.id||T.phase=='break'))el.textContent=T.phase=='break'?fT(Math.max(0,(T.expected||0)-cur())):fT(cur())},1000);
+setInterval(()=>{TM.reanchor(T,Date.now());if(T.st=='run'&&T.phase=='study'&&T.expected>0&&cur()>=T.expected)focusElapsed();else if(T.st=='run'&&T.phase=='break'&&T.expected>0&&cur()>=T.expected)finishBreak();if(T.phase=='confirm')completionPrompt();const rc=$('rct');if(rc&&(T.id||T.phase=='break'))rc.textContent=T.phase=='break'?fT(Math.max(0,(T.expected||0)-cur())):fT(cur());const el=$('tm');if(el&&(T.id||T.phase=='break'))el.textContent=T.phase=='break'?fT(Math.max(0,(T.expected||0)-cur())):fT(cur())},1000);
 // v15.2 — عبور منتصف الليل: إن بقي التطبيق مفتوحاً يتحدّث «اليوم» وتواريخه ومنبّهاته تلقائياً بلا حاجة لإعادة فتحه
 let DAYK=today().getTime();
 function dayRoll(){const k=today().getTime();if(k===DAYK)return;DAYK=k;try{render()}catch(e){}try{syncAlarmsSoon()}catch(e){}}
@@ -3365,24 +3476,32 @@ function flSet(o){FL=Object.assign({k:today().getTime(),ord:[],at:null},flGet()|
 const nowMin=()=>TM.minOfDay(Date.now());
 const blkMins=b=>b.rv?Math.round((b.u||0)*15):Math.round((b.p||0)*60);
 // كتل اليوم بعد إعادة التوقيت: بلا تدخّل تبقى أوقات المحرّك، وبعد أن يختار الطالب أو يبدأ تتدفّق من وقت البدء الفعلي
+// ===== الاستراحة: بعد كل 150 دقيقة دراسة متصلة (نفس قاعدة محرّك الخطة RUN / BRK / MINP) =====
+// «المتصلة» تشمل ما أُنجز اليوم منذ آخر استراحة، فلا تختفي الاستراحة من الجدول لمجرّد أن ما قبلها أُنجز.
+const runMins=()=>((flGet()||{}).rl||[]).reduce((a,x)=>a+(+x[1]||0),0);
+const brkDue=(run,next)=>run>0&&(run>=RUN-1||(RUN-run<MINP&&next>RUN-run+1));
+const rvDoneB=b=>!!(b.rv&&((S.rev[b.k]||{}).d||{})[b.s]);
 function flowBlocks(){
  const P=curPlan(),td=P&&P.days.find(x=>x.d-today()==0);if(!td)return[];
- const vb=visBlocks(td.bl),cnt={},W=[];
+ const vb=visBlocks(td.bl).filter(b=>!rvDoneB(b)),cnt={},W=[];
  vb.forEach(b=>{if(b.br)return;const c=Object.assign({},b),base=c.rv?('rv:'+c.s+':'+c.k+':'+c.u):c.id;cnt[base]=(cnt[base]||0)+1;c.bk=base+'#'+cnt[base];c.p=c.rv?(c.u||0)/4:c.p;c.pa=c.a;W.push(c)});
  const F=flGet();
- if(!F||F.at==null){const out=[];let wi=0;vb.forEach(b=>{out.push(b.br?b:W[wi++])});return out}
+ if(!F||F.at==null){const out=[];let wi=0;vb.forEach(b=>{out.push(b.br?{br:1,a:b.a,e:b.a+BRK}:W[wi++])});while(out.length&&out[out.length-1].br)out.pop();return out}
  const idx=new Map((F.ord||[]).map((k,i)=>[k,i])),orig=W.slice();
  W.sort((x,y)=>{const a=idx.has(x.bk)?idx.get(x.bk):1e6+orig.indexOf(x),b=idx.has(y.bk)?idx.get(y.bk):1e6+orig.indexOf(y);return a-b});
- const out=[];let at=F.at,run=0;
+ const out=[];let at=F.at,run=runMins();
  W.forEach((b,i)=>{const live=i===0&&T.id&&b.id&&b.id===T.id&&T.phase!='break',mins=live?Math.max(1,Math.round((+T.expected||0)/6e4)):blkMins(b);
-  if(live)b.p=mins/60;b.a=at;b.e=at+mins;out.push(b);run+=mins;at+=mins;
-  if(run>=149&&i<W.length-1){out.push({br:1,a:at,e:at+30});at+=30;run=0}});
+  if(!live&&brkDue(run,mins)){out.push({br:1,a:at,e:at+BRK});at+=BRK;run=0}
+  if(live)b.p=mins/60;b.a=at;b.e=at+mins;out.push(b);run+=mins;at+=mins});
  return out}
 const flWork=()=>flowBlocks().filter(b=>!b.br);
 // يبدأ الطالب كتلة يختارها: تصبح الأولى ويُعاد ترتيب الباقي بعدها من لحظة البدء
-function flStart(bk){const k=flWork().map(b=>b.bk);if(!k.includes(bk))return false;flSet({ord:[bk].concat(k.filter(x=>x!==bk)),at:nowMin()});return true}
-// بعد إنهاء كتلة وبدء راحة: الكتلة التالية تبدأ عند انتهاء الراحة
-function flAfter(minsBreak){if(flGet())flSet({at:nowMin()+(+minsBreak||0)})}
+function flStart(bk){const W=flWork(),b=W.find(x=>x.bk===bk);if(!b)return false;
+ const k=W.map(x=>x.bk),o={ord:[bk].concat(k.filter(x=>x!==bk)),at:nowMin()};if(brkDue(runMins(),blkMins(b)))o.rl=[];flSet(o);return true}
+// دقائق الاستراحة التي تأتي بعد هذه الكتلة في الجدول المعروض الآن (0 = لا استراحة)
+function brkAfter(bk){const all=flowBlocks(),i=all.findIndex(x=>x.bk===bk),n=i<0?null:all[i+1];return n&&n.br?Math.round(n.e-n.a):0}
+// عند إنهاء كتلة: تُحفظ دقائقها ضمن الدراسة المتصلة، أو تُصفَّر إن بدأت الاستراحة (والتالي يبدأ بعدها)
+function flDone(b,brk){const rl=((flGet()||{}).rl||[]).concat([[b.id||'rv',blkMins(b)]]);flSet({rl:brk?[]:rl,at:nowMin()+(brk||0)})}
 // نسبة إنجاز جدول اليوم بالوقت: المنجز اليوم ÷ (المنجز + المتبقي من كتل اليوم)
 function dayProg(){const rem=flWork().reduce((a,b)=>a+(b.p||0),0),dn=hrsOn(today()),tot=dn+rem,s=dayState();
  const pct=tot>1e-6?Math.floor(100*Math.min(1,dn/tot)+1e-6):(s&&s.complete?100:0);return{pct,dn,rem,tot,n:flWork().length}}
@@ -3395,7 +3514,7 @@ function blkState(b,first){if(b.rv){const dn=((S.rev[b.k]||{}).d||{})[b.s];if(dn
 let SCH=0,FXON=0,FXSEL=null;
 function navPush(tag){try{history.pushState({vx:tag},'')}catch(e){}}
 function navPop(){try{if(history.state&&history.state.vx)history.back()}catch(e){}}
-window.addEventListener('popstate',()=>{if(FXON){FXON=0;try{fxSync()}catch(e){}render();return}if(SCH){SCH=0;render()}});
+window.addEventListener('popstate',()=>{if(FXON){FXON=0;try{fxSync()}catch(e){}render();return}if(SCH&&!(history.state&&history.state.vx==='sch')){SCH=0;render()}});
 const ringSVG=(pct,sz,sw)=>{const r=(sz-sw)/2,c=2*Math.PI*r,o=c*(1-Math.max(0,Math.min(100,pct))/100),m=sz/2;return'<svg class="rg" width="'+sz+'" height="'+sz+'" viewBox="0 0 '+sz+' '+sz+'" aria-hidden="true"><circle cx="'+m+'" cy="'+m+'" r="'+r+'" fill="none" stroke="var(--ln)" stroke-width="'+sw+'"/><circle cx="'+m+'" cy="'+m+'" r="'+r+'" fill="none" stroke="var(--ac)" stroke-width="'+sw+'" stroke-linecap="round" stroke-dasharray="'+c.toFixed(2)+'" stroke-dashoffset="'+o.toFixed(2)+'" transform="rotate(-90 '+m+' '+m+')"/></svg>'};
 function weekInfo(){const w0=wkOf(D0),w1=wkOf(B2),wn=Math.max(1,Math.round(TM.dayDiff(w0,w1)/7)+1),wi=Math.max(1,Math.min(wn,Math.round(TM.dayDiff(w0,wkOf(today()))/7)+1));return{wi,wn}}
 const planPct=()=>{const t=totals();return t.all>0?Math.floor(100*Math.min(1,t.dn/t.all)+1e-6):0};
@@ -3413,14 +3532,21 @@ function viewDash(P){
  else{
   const fin=s&&s.complete&&!W.length;
   let WB=[];try{WB=flowBlocks().filter(b=>!b.br)}catch(e){}
-  const fb=WB[0],rest=!W.length&&!fin,go=W.length||fin,PA=window.__lt?'':' po-in',sp=WB.reduce((x,b)=>x+(+b.p||0),0),kn=Math.round(100*dp.dn/Math.max(dp.dn+sp,1e-4));window.__lt=1;
-  const hl=rest?'استرح، يومك خالٍ من المهام':fin?'أنجزت جدول اليوم كاملاً':act?'جلستك شغّالة، تابع من حيث وقفت':'جاهز؟ ابدأ يومك الآن',sb=rest||act?'':fin?'اضغط لعرض ما أنجزته اليوم':fb?'أول مهمة: '+esc(titleOf(fb))+' · '+dur(fb.p):'',lb=fin?'عرض جدول اليوم':act?'تابع جدولي اليوم':'ابدأ جدول اليوم';
-  h+='<section class="card cta poster'+(fb&&!act&&!fin?' '+subjOf(fb):'')+(fin?' is-fin':'')+PA+'" aria-label="جدولي اليوم">'
-   +(go?'<button class="po-go" data-x="sch" aria-label="'+lb+'">':'<div class="po-go">')
-   +'<span class="po-top"><b>جدولي اليوم</b><small>'+(rest?'لا مهام اليوم، يوم راحة':fin?'اكتمل بالكامل':W.length+' '+(W.length==1?'مهمة':'مهام')+' · '+dur(dp.rem)+' متبقية')+'</small><em class="po-pct">'+dp.pct+'%</em></span>'
-   +'<span class="po-mid"><span class="po-tx"><b>'+hl+'</b>'+(sb?'<small>'+sb+'</small>':'')+(go?'<small class="po-cta">'+lb+'</small>':'')+'</span>'+(go?'<span class="po-play" aria-hidden="true">'+(fin?ic('ck'):PLAY_SVG)+'</span>':'')+'</span>'
-   +'<span class="po-bar" role="progressbar" aria-valuenow="'+dp.pct+'" aria-valuemin="0" aria-valuemax="100"><span class="po-seg d" style="--w:'+Math.max(dp.dn,.02)+'"></span>'+WB.map(b=>'<span class="po-seg '+subjOf(b)+'" style="--w:'+(+b.p||.02)+'"></span>').join('')+'<i class="po-knob" style="inset-inline-start:'+kn+'%"></i></span>'
-   +'<span class="po-tm"><small>'+dur(dp.dn)+' منجَز</small><small>'+dur(dp.dn+sp)+' إجمالي اليوم</small></span>'
+  const rest=!W.length&&!fin,go=W.length||fin,PA=window.__lt?'':' po-in',sp=WB.reduce((x,b)=>x+(+b.p||0),0),kn=Math.round(100*dp.dn/Math.max(dp.dn+sp,1e-4));window.__lt=1;
+  const live=T.id?WB.find(b=>b.id===T.id):null,fb=live||WB[0],brk=T.phase=='break';
+  const late=!!(fb&&!act&&!flGet()&&fb.pa!=null&&nowMin()>=fb.pa);
+  const hl=rest?'استرح، يومك خالٍ من المهام':fin?'أنجزت جدول اليوم كاملاً':brk?'استراحتك شغّالة':act?'تابع من حيث وقفت':late?'حان وقت مهمتك':dp.dn>0?'أكمل يومك، أنت ماشي صح':'جاهز؟ ابدأ يومك الآن';
+  const lb=fin?'عرض ما أنجزته':act?'تابع جدولي اليوم':dp.dn>0?'أكمل جدول اليوم':'ابدأ جدول اليوم';
+  const nk=live?'المهمة الجارية':brk||dp.dn>0?'المهمة التالية':'أول مهمة';
+  const hm=m=>{m=Math.round(m);return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
+  const endAt=WB.length&&WB[WB.length-1].e!=null?WB[WB.length-1].e+(!act&&WB[0].a!=null?Math.max(0,nowMin()-WB[0].a):0):null; // لم يبدأ بعد: النهاية تُحسب من الآن
+  h+='<section class="card cta tdy'+(fb&&!fin?' '+subjOf(fb):'')+(fin?' is-fin':'')+(rest?' is-rest':'')+(late?' is-now':'')+PA+'" aria-label="جدولي اليوم">'
+   +(go?'<button class="tdy-go" data-x="sch" aria-label="'+lb+'">':'<div class="tdy-go">')
+   +'<span class="tdy-head"><span class="tdy-arch" aria-hidden="true">'+(fin||rest?ic('ck'):PLAY_SVG)+'</span><span class="tdy-tt"><small>جدولي اليوم</small><b>'+hl+'</b></span></span>'
+   +(fb&&!fin?'<span class="tdy-next"><span class="tdy-ic" aria-hidden="true">'+subjSvg(NM[subjOf(fb)]||'')+'</span><span class="tdy-nx"><small>'+nk+' · '+dur(fb.p)+'</small><b>'+esc(titleOf(fb))+'</b></span></span>':'')
+   +(WB.length?'<span class="tdy-stats"><span><b>'+WB.length+'</b><small>'+(WB.length==1?'مهمة متبقية':'مهام متبقية')+'</small></span><span><b dir="ltr">'+hm(sp*60)+'</b><small>ساعات دراسة</small></span>'+(endAt!=null?'<span><b class="tdy-end">'+TM.clock(endAt)+'</b><small>تخلّص يومك</small></span>':'')+'</span>':'')
+   +(rest?'':'<span class="tdy-prog"><span class="po-bar" role="progressbar" aria-valuenow="'+dp.pct+'" aria-valuemin="0" aria-valuemax="100"><span class="po-seg d" style="--w:'+Math.max(dp.dn,.02)+'"></span>'+WB.map(b=>'<span class="po-seg '+subjOf(b)+'" style="--w:'+(+b.p||.02)+'"></span>').join('')+'<i class="po-knob" style="inset-inline-start:'+kn+'%"></i></span><span class="tdy-pc"><small>أنجزت '+dur(dp.dn)+'</small><em>'+dp.pct+'%</em></span></span>')
+   +(go?'<span class="tdy-btn"><span>'+lb+'</span><i aria-hidden="true">‹</i></span>':'')
    +(go?'</button>':'</div>')+'</section>';
  }
  if(act&&T.id&&IM[T.id])h+='<button class="card runcard '+(IM[T.id].s||'')+'" data-x="fxopen"><span class="rc-ic">'+subjSvg(NM[IM[T.id].s]||'')+'</span><span class="rc-tx"><b>'+esc(IM[T.id].t)+'</b><small>'+(T.st=='run'?'المؤقّت يعمل':'متوقّف مؤقتاً')+' · اضغط للمتابعة</small></span><b class="rc-t" id="rct">'+fT(cur())+'</b></button>';
@@ -3431,21 +3557,34 @@ function viewDash(P){
  return h}
 
 // ===== شاشة «جدولي اليوم»: كل مهام اليوم بالترتيب، الأنسب مميّز، وأي مهمة تضغطها تبدأ بها =====
-function schCard(b,first,nSame,jSame){
- const sub=subjOf(b),st=blkState(b,first),late=first&&st=='next'&&!flGet()&&b.pa!=null&&nowMin()>=b.pa&&!(T.id),part=nSame>1?'جزء '+jSame+' من '+nSame:'';
- const chip=st=='run'?['جارية الآن','ok']:st=='pause'?['متوقفة مؤقتاً','wa']:late?['حان وقتها','wa']:first?['الأنسب الآن','ac']:['لم تبدأ',''];
- return '<div class="sch-card '+sub+' st-'+(late?'late':st)+'"><button class="sch-main" data-x="sk" data-bk="'+esc(b.bk)+'" aria-label="ابدأ '+esc(titleOf(b))+'"><span class="sch-ic">'+subjSvg(NM[sub]||'')+'</span><span class="sch-bd"><b>'+esc(titleOf(b))+'</b><small>'+esc(NM[sub]||'')+(part?' · '+part:'')+(b.rv?' · مراجعة':'')+'</small>'+(function(){try{return prBlkNote(b)||''}catch(e){return''}})()+'</span><span class="sch-tm"><b>'+TM.clock(b.a)+(TM.dayOff(b.a)?'<em class="nd">غداً</em>':'')+'</b><small>'+dur(b.p)+'</small></span></button>'
-  +'<div class="sch-side"><i class="chip '+chip[1]+'">'+chip[0]+'</i><span class="sch-act"><button class="sch-ck" data-x="bkdone" data-bk="'+esc(b.bk)+'" aria-label="أنهيت هذه المهمة">'+ic('ck')+'</button>'+(b.id&&!b.rv?'<button class="sch-pz" data-act="post" data-id="'+esc(b.id)+'" aria-label="أجّلها للغد">غداً</button>':'')+'</span></div></div>'}
+function schCard(b,first,nSame,jSame,live){
+ const sub=subjOf(b),run=b===live,st=run?(T.st=='run'?'run':'pause'):first?'next':'todo',late=st=='next'&&!flGet()&&b.pa!=null&&nowMin()>=b.pa&&!T.id,part=nSame>1?'جزء '+jSame+' من '+nSame:'';
+ const chip=st=='run'?['جارية الآن','ok']:st=='pause'?['متوقفة مؤقتاً','wa']:late?['حان وقتها','wa']:first&&!live?['مقترحة','ac']:null;
+ const open=SKM===b.bk,verb=st=='run'?'تابع':st=='pause'?'أكمل':'ابدأ',end=b.e!=null?b.e:b.a+blkMins(b);
+ let note='';try{note=prBlkNote(b)||''}catch(e){}
+ return '<div class="sch-card '+sub+' st-'+(late?'late':st)+'"><button class="sch-main" data-x="sk" data-bk="'+esc(b.bk)+'" aria-label="'+verb+' '+esc(titleOf(b))+'"><span class="sch-ic">'+subjSvg(NM[sub]||'')+'</span><span class="sch-bd">'+(chip?'<i class="chip '+chip[1]+'">'+chip[0]+'</i>':'')+'<b>'+esc(titleOf(b))+'</b><small>'+esc(NM[sub]||'')+' · '+dur(b.p)+(part?' · '+part:'')+(b.rv?' · مراجعة':'')+'</small>'+note+'</span><span class="sch-go" aria-hidden="true"><span>'+PLAY_SVG+'</span><small>'+verb+'</small></span></button>'
+  +'<div class="sch-foot"><span class="sch-when">'+TM.clock(b.a)+' – '+TM.clock(end)+(TM.dayOff(b.a)?'<em class="nd">غداً</em>':'')+'</span><button class="sch-more" data-x="skmore" data-bk="'+esc(b.bk)+'" aria-expanded="'+open+'">خيارات <b aria-hidden="true">⋯</b></button></div>'
+  +(open?'<div class="sch-menu"><button data-x="bkdone" data-bk="'+esc(b.bk)+'">'+ic('ck')+'<span>أنهيتها</span></button>'+(b.id&&!b.rv?'<button data-act="post" data-id="'+esc(b.id)+'"><span>أجّلها للغد</span></button>':'')+'</div>':'')+'</div>'}
 function viewSched(P){
- const t=today(),all=flowBlocks(),W=all.filter(b=>!b.br),dp=dayProg(),first=W[0],cnt={};W.forEach(b=>{const k=b.rv?b.bk.split('#')[0]:b.id;cnt[k]=(cnt[k]||0)+1});
+ const t=today(),all=flowBlocks(),W=all.filter(b=>!b.br),dp=dayProg(),brk=T.phase=='break',cnt={};W.forEach(b=>{const k=b.rv?b.bk.split('#')[0]:b.id;cnt[k]=(cnt[k]||0)+1});
+ const live=(T.id?W.find(b=>b.id===T.id):T.rv?W.find(b=>b.rv&&b.s===T.rv.s&&b.k===T.rv.k):null)||null,first=live||W[0];
  let h='<div class="sch-top"><button class="ghost sch-back" data-x="schback">‹ رجوع</button><h1>جدولي اليوم</h1></div><p class="mu">'+AR[t.getDay()]+' '+fm(t)+'</p>';
- if(first)h+='<section class="card sug poster '+subjOf(first)+'"><button class="po-go" data-x="sk" data-bk="'+esc(first.bk)+'" aria-label="ابدأ هذه المهمة"><span class="po-top"><b>الأنسب لبداية يومك</b><small>'+esc(NM[subjOf(first)]||'')+' · '+dur(first.p)+'</small></span><span class="po-mid"><span class="po-tx"><b>'+esc(titleOf(first))+'</b><small class="po-cta">ابدأ هذه المهمة</small></span><span class="po-play" aria-hidden="true">'+PLAY_SVG+'</span></span></button><small class="po-hint">أو اضغط أي مهمة من القائمة لتبدأ بها، وسأرتّب أوقات باقي الحصص بعدها.</small></section>';
- h+='<section class="card hero"><div class="hero-in"><div class="hero-ring">'+ringSVG(dp.pct,84,9)+'<b>'+dp.pct+'<small>%</small></b></div><div class="hero-tx"><small>نسبة إنجازك من جدول اليوم</small><b>'+(dp.pct>=100?'أنجزت جدول اليوم':dur(dp.dn)+' من '+dur(dp.tot))+'</b><span>'+(W.length?W.length+' '+(W.length==1?'مهمة متبقية':'مهام متبقية')+' · '+dur(dp.rem):'لا مهام متبقية اليوم')+'</span></div></div><span class="bar" role="progressbar" aria-valuenow="'+dp.pct+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+dp.pct+'%"></i></span></section>';
- const seen={};let si=0;const SA=window.__sa?'':' sch-in';window.__sa=1;h+='<h2>مهام اليوم</h2><div class="sch-list'+SA+'">';
- all.forEach(b=>{if(b.br){const be=b.e!=null?b.e:b.a+30;h+='<div class="sch-br">'+ic('cf')+' استراحة '+dur((be-b.a)/60)+' · '+TM.clock(b.a)+' – '+TM.clock(be)+'</div>';return}
-  const k=b.rv?b.bk.split('#')[0]:b.id;seen[k]=(seen[k]||0)+1;h+=schCard(b,b===first,cnt[k],seen[k]).replace('<div class="sch-card','<div style="--i:'+(si++)+'" class="sch-card')});
- if(!W.length)h+='<div class="card"><p class="mu">لا مهام متبقية اليوم.</p></div>';
+ if(brk){const nx=tokInfo(T.next);
+  h+='<section class="sx-hero sx-brk" aria-label="استراحة جارية"><div class="sx-kick"><span>'+ic('cf')+' وقت الاستراحة</span><b class="sx-clock" id="rct" dir="ltr">'+fT(Math.max(0,(T.expected||0)-cur()))+'</b></div>'
+   +(nx?'<p class="sx-sub">بعدها: <b>'+esc(nx.title)+'</b></p>':'')
+   +'<button class="sx-go" data-x="fxskip">'+(nx?'تخطّي الاستراحة وابدأ التالية':'تخطّي الاستراحة')+'</button><button class="sx-link" data-x="fxopen">عرض مؤقّت الاستراحة</button><p class="sx-hint">أو اضغط أي مهمة من القائمة لتبدأ بها فوراً.</p></section>'}
+ else if(first){const sub=subjOf(first),run=!!live,kick=run?(T.st=='run'?'مهمتك الجارية الآن':'متوقفة مؤقتاً'):'اقتراح هدفك · ابدأ بها',go=run?(T.st=='run'?'تابع المؤقّت':'أكمل المهمة'):'ابدأ هذه المهمة';
+  h+='<section class="sx-hero '+sub+'" aria-label="المهمة المقترحة"><div class="sx-kick"><span>'+kick+'</span><b>'+dur(first.p)+'</b></div>'
+   +'<div class="sx-row"><span class="sx-ic" aria-hidden="true">'+subjSvg(NM[sub]||'')+'</span><span class="sx-tx"><small>'+esc(NM[sub]||'')+(first.rv?' · مراجعة':'')+'</small><b>'+esc(titleOf(first))+'</b></span></div>'
+   +'<button class="sx-go" data-x="sk" data-bk="'+esc(first.bk)+'">'+PLAY_SVG+'<span>'+go+'</span></button><p class="sx-hint">أو اختر من القائمة أي مهمة تحب تبدأ بها، وأنا أرتّب أوقات الباقي بعدها.</p></section>'}
+ h+='<div class="sx-prog"><div><span>إنجازك اليوم: <b>'+dur(dp.dn)+'</b> من '+dur(dp.tot)+'</span><em>'+dp.pct+'%</em></div><span class="sx-bar" role="progressbar" aria-valuenow="'+dp.pct+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+dp.pct+'%"></i></span></div>';
+ const seen={};let si=0;const SA=window.__sa?'':' sch-in';window.__sa=1;
+ if(W.length)h+='<h2>اضغط المهمة التي تبدأ بها</h2>';
+ h+='<div class="sch-list'+SA+'">';
+ all.forEach(b=>{if(b.br){const be=b.e!=null?b.e:b.a+BRK;h+='<div class="sch-br">'+ic('cf')+' استراحة '+dur((be-b.a)/60)+' · '+TM.clock(b.a)+' – '+TM.clock(be)+'</div>';return}
+  const k=b.rv?b.bk.split('#')[0]:b.id;seen[k]=(seen[k]||0)+1;h+=schCard(b,b===first,cnt[k],seen[k],live).replace('<div class="sch-card','<div style="--i:'+(si++)+'" class="sch-card')});
  h+='</div>';
+ if(!W.length)h+='<div class="card sx-none"><b>لا مهام متبقية اليوم</b><p class="mu">أحسنت! الراحة جزء من الخطة.</p></div>';
  const t0=t.getTime(),dn=Object.keys(S.done).filter(id=>IM[id]&&sameDay(S.done[id],t)).sort((a,b)=>S.done[b]-S.done[a]);
  if(dn.length)h+='<h2>أنجزتَ اليوم ('+dn.length+')</h2><div class="card donel">'+dn.map(id=>'<div class="dnr '+IM[id].s+'"><span>✓ '+subjSvg(NM[IM[id].s]||'')+' '+esc(IM[id].t)+'</span><button class="ghost" data-act="reopen" data-id="'+esc(id)+'">تراجع</button></div>').join('')+'</div>';
  return h}
@@ -3485,17 +3624,29 @@ viewToday=P=>SCH?viewSched(P):viewDash(P);
 
 // ===== إجراءات الأزرار الجديدة (data-x) =====
 function openSched(){SCH=1;window.__sa=0;navPush('sch');render();try{window.scrollTo(0,0)}catch(e){}}
+let SKM=null;
+// ستارة بلون اللوحة تتمدّد من مكان الضغط ثم تنكشف عن جدول اليوم
+function openSchedFx(el){SKM=null;if(document.querySelector('.tdy-wipe'))return;
+ const calm=document.documentElement.hasAttribute('data-rm')||(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);
+ if(calm||!el){openSched();return}
+ const r=el.getBoundingClientRect(),w=document.createElement('div');w.className='tdy-wipe';w.setAttribute('aria-hidden','true');
+ w.style.setProperty('--x',(r.left+r.width/2)+'px');w.style.setProperty('--y',(r.top+r.height*.82)+'px');document.body.appendChild(w);
+ setTimeout(openSched,300);setTimeout(()=>w.remove(),760)}
 function closeSched(){SCH=0;navPop();render();try{window.scrollTo(0,0)}catch(e){}}
 // إنهاء كتلة يدوياً بلا مؤقّت: آخر كتلة للمهمة تُكمَل، وغيرها يُسجَّل لها وقتها فيتقدّم الباقي
-function blockDone(bk){const b=flWork().find(x=>x.bk===bk);if(!b)return;
- if(b.rv){rvManualDone(b);return}
- const id=b.id;if(!IM[id])return;if(T.id===id){completeTimedTask();return}
- const same=flWork().filter(x=>x.id===id);
- if(b.last&&same.length<=1){setDone(id,true);return}
- S.log.push({id,h:b.p,at:Date.now(),sid:'bk-'+Date.now()+'-'+Math.random().toString(36).slice(2,6)});note('إنهاء جزء: '+IM[id].t+' — '+dur(b.p));
- if(same.length<=1&&DP&&DP.part&&(id in DP.part))ptSet(id,true);else{save();syncAlarmsSoon();const cel=dayCheck(true);render();if(cel)celShow()}}
+function blockDone(bk){const W=flWork(),i0=W.findIndex(x=>x.bk===bk),b=W[i0];if(!b)return;
+ if(!b.rv&&T.id===b.id&&T.phase!='break'){completeTimedTask();return}
+ if(!b.rv&&!IM[b.id])return;
+ const nx=W[i0+1]||null,idle=!(T.id||T.rv||T.phase=='break'),brk=nx&&idle?brkAfter(bk):0,tok=nx?tokOf(nx):null;
+ flDone(b,brk);
+ if(b.rv)rvManualDone(b);
+ else{const id=b.id,same=W.filter(x=>x.id===id);
+  if(b.last&&same.length<=1)setDone(id,true);
+  else{S.log.push({id,h:b.p,at:Date.now(),sid:'bk-'+Date.now()+'-'+Math.random().toString(36).slice(2,6)});note('إنهاء جزء: '+IM[id].t+' — '+dur(b.p));
+   if(same.length<=1&&DP&&DP.part&&(id in DP.part))ptSet(id,true);else{save();syncAlarmsSoon();const cel=dayCheck(true);render();if(cel)celShow()}}}
+ if(brk)startBreak(tok,brk)}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-x]');if(!b)return;const a=b.dataset.x,d=b.dataset;
- if(a=='sch')openSched();else if(a=='schback')closeSched();
+ if(a=='sch')openSchedFx(b);else if(a=='schback')closeSched();
  else if(a=='sk')fxPick(d.bk);else if(a=='bkdone')blockDone(d.bk);else if(a=='goplan'){TAB=3;render();window.scrollTo(0,0)}
  else if(typeof fxClick=='function')fxClick(a,d,b)});
 
@@ -3529,9 +3680,11 @@ function fxHTML(i){
  const top='<div class="fx-top"><button class="fx-x" data-x="fxmin" aria-label="تحويل المؤقّت إلى زر عائم صغير">◉ زر عائم</button>'+(typeof pipOK=='function'&&pipOK()?'<button class="fx-x" data-x="fxfloat" aria-label="نافذة عائمة خارج التطبيق">🗔 نافذة خارجية</button>':'')+'</div>';
  if(i.mode=='empty'){const dn=dayState();return'<div class="fx-in"><div class="fx-top"><button class="fx-x" data-x="fxmin">⌄ رجوع</button></div><div class="fx-mid"><div class="fx-big">'+ARCHOK+'</div><h2 class="fx-title">'+(dn&&dn.complete?'أنهيت جدول اليوم':'لا مهام متبقية الآن')+'</h2><p class="fx-sm">أحسنت! الراحة جزء من الخطة.</p></div><div class="fx-actions"><button class="fx-b big" data-x="fxmin">العودة إلى جدولي</button></div></div>'}
  if(i.mode=='break'){const nx=i.nx,rem=Math.max(0,(+T.expected||0)-cur());
-  return'<div class="fx-in brk">'+top+'<div class="fx-mid"><div class="fx-sub"><span class="fx-ic">'+ic('cf')+'</span><span>وقت الراحة</span></div>'+fxDg(fT(rem))
-   +'<p class="fx-sm">متبقٍ من الراحة'+(nx?' · التالي: <b>'+subjSvg(NM[nx.s]||'')+' '+esc(nx.title)+'</b><br>يبدأ تلقائياً عند انتهاء الراحة':'')+'</p></div>'
-   +'<div class="fx-actions">'+(T.st=='run'?'<button class="fx-b amb" data-x="fxbrkp">إيقاف مؤقت</button>':'<button class="fx-b pur" data-x="fxbrkr">استئناف</button>')+'<button class="fx-b grn" data-x="fxskip">تخطّي الراحة وابدأ</button></div></div>'}
+  return'<div class="fx-in brk">'+top+'<div class="fx-mid"><div class="fx-sub"><span class="fx-ic">'+ic('cf')+'</span><span>وقت الاستراحة</span></div><h2 class="fx-title">أحسنت، خذ نَفَساً</h2>'+fxDg(fT(rem))
+   +'<p class="fx-sm">'+(T.st=='run'?'متبقٍ من الاستراحة':'الاستراحة متوقّفة مؤقتاً')+'</p>'
+   +(nx?'<div class="brk-next '+nx.s+'"><span class="brk-ic">'+subjSvg(NM[nx.s]||'')+'</span><span><small>المهمة التالية · تبدأ تلقائياً بعد الاستراحة</small><b>'+esc(nx.title)+'</b></span></div>':'')+'</div>'
+   +'<div class="fx-actions"><button class="fx-b big grn w" data-x="fxskip">'+(nx?'تخطّي الاستراحة وابدأ التالية':'تخطّي الاستراحة')+'</button>'
+   +(T.st=='run'?'<button class="fx-b amb" data-x="fxbrkp">إيقاف مؤقت</button>':'<button class="fx-b pur" data-x="fxbrkr">استئناف</button>')+'<button class="fx-b pur" data-x="fxlist">اختر مهمة أخرى</button></div></div>'}
  const sub=i.s,ready=i.mode=='ready',run=i.mode=='run',exp=ready?(i.b.p*36e5):(+T.expected||0),el=ready?0:cur();
  const endAt=Date.now()+Math.max(0,exp-el),part=(function(){if(ready||!i.id)return'';const n=flWork().filter(x=>x.id===i.id).length;return n>1?' · '+n+' أجزاء اليوم':''})();
  const canPost=!!(i.id&&!i.rv),A=[];
@@ -3569,11 +3722,15 @@ function fxPick(bk){const b=flWork().find(x=>x.bk===bk);if(!b)return;FXSEL=bk;if
 function fxClose(){if(!FXON)return;FXON=0;FXCUSTOM=0;navPop();fxSync();render()}
 function fxStartNow(){
  if(T.phase=='confirm')return;
- if(T.id&&!T.rv&&T.st=='pause'&&T.phase=='study'){tstart(T.id);return}
- if(T.rv&&T.st=='pause'&&T.phase=='study'){T.st='run';T.s=Date.now();tmSet();render();return}
- const W=flWork(),b=W.find(x=>x.bk===FXSEL)||W[0];
- if(T.id&&b&&b.id===T.id&&T.phase=='study'){tstart(T.id);return}                 // استئناف المهمة نفسها
- if(!b)return;if(T.rv&&!b.rv&&typeof rvEnd=='function')rvEnd(1);
+ const W=flWork(),pick=W.find(x=>x.bk===FXSEL)||null;
+ // الطالب اختار مهمة غير المهمة المفتوحة؟ عندها نبدأ اختياره ولا نستأنف المتوقّفة
+ const other=!!pick&&(pick.rv?!(T.rv&&T.rv.s===pick.s&&T.rv.k===pick.k):pick.id!==T.id);
+ if(!other){
+  if(T.id&&!T.rv&&T.st=='pause'&&T.phase=='study'){FXSEL=null;tstart(T.id);return}
+  if(T.rv&&T.st=='pause'&&T.phase=='study'){FXSEL=null;T.st='run';T.s=Date.now();tmSet();render();return}
+  if(T.st=='run'&&T.phase=='study'&&(T.id||T.rv)&&pick){FXSEL=null;return}}
+ const b=pick||W[0];if(!b)return;
+ if(T.rv)rvEnd(1);
  flStart(b.bk);FXSEL=null;if(b.rv)rvStart(b);else tstart(b.id)}
 function fxDone(){if(T.id&&T.phase!='break'){if(T.st=='run'){T.acc=cur();T.st='pause'}completeTimedTask();return}
  if(T.rv){rvDone();return}const b=flWork().find(x=>x.bk===FXSEL)||flWork()[0];if(b){blockDone(b.bk);if(!flWork().find(x=>x.bk===b.bk)){FXSEL=null;fxSync()}}}
@@ -3593,6 +3750,8 @@ function fxClick(a,d,b){
  else if(a=='fxbrkp'){if(T.phase=='break'&&T.st=='run'){T.acc=cur();T.st='pause';tmSet();render()}}
  else if(a=='fxbrkr'){if(T.phase=='break'&&T.st!='run'){T.st='run';T.s=Date.now();tmSet();render()}}
  else if(a=='fxskip')finishBreak(false);
+ else if(a=='fxlist'){if(SCH)fxClose();else{FXON=0;try{history.replaceState({vx:'sch'},'')}catch(e){}SCH=1;TAB=0;window.__sa=0;fxSync();render();window.scrollTo(0,0)}}
+ else if(a=='skmore'){SKM=SKM===d.bk?null:d.bk;render()}
  else if(a=='fxfloat'&&typeof pipToggle=='function')pipToggle()}
 
 // ===== تكامل مع منطق المؤقّت القائم: الكتل، الراحة التلقائية، الصوت =====
@@ -3602,16 +3761,18 @@ function autoStart(tok){if(!tok)return;
  const b=flWork().find(x=>x.id===tok&&!x.rv);if(b)flStart(b.bk);tstart(tok,false)}
 function completeTimedTask(){
  if(!T.id)return;const id=T.id,it=IM[id];if(!it)return;
- const all=flowBlocks(),W=all.filter(x=>!x.br),i0=W.findIndex(x=>x.id===id&&!x.rv),b0=W[i0],same=W.filter(x=>x.id===id&&!x.rv),nx=W[i0+1]||null;
- let brk=0;if(b0){const ai=all.indexOf(b0);if(all[ai+1]&&all[ai+1].br)brk=Math.round(all[ai+1].e-all[ai+1].a)}
- const lastOfItem=!!(b0&&b0.last&&same.length<=1),tok=nx?tokOf(nx):null;
+ const W=flWork(),i0=W.findIndex(x=>x.id===id&&!x.rv),b0=W[i0],same=W.filter(x=>x.id===id&&!x.rv),nx=b0?W[i0+1]||null:null;
+ const brk=nx?brkAfter(b0.bk):0,lastOfItem=!!(b0&&b0.last&&same.length<=1),tok=nx?tokOf(nx):null,studied=cur()/36e5;
  ovHide();if(T.st=='run'){T.acc=cur();T.st='pause'}T.phase='study';FXCUSTOM=0;
  tend(1);
+ if(b0)flDone(b0,brk);
  if(lastOfItem||!b0||remainingOf(id)<=1/120)setDone(id,true);
  else if(same.length<=1&&DP&&DP.part&&(id in DP.part))ptSet(id,true);
- if(tok&&!(IM[tok]&&S.done[tok])){if(brk>0){flAfter(brk);startBreak(tok,brk)}else autoStart(tok)}
+ else{const rest=b0.p-studied; // أنهى هذا الجزء قبل وقته: يُحسب الجزء كاملاً فلا يعود للظهور
+  if(rest>1/120){S.log.push({id,h:rest,at:Date.now(),sid:'bk-'+Date.now()+'-'+Math.random().toString(36).slice(2,6)});note('إنهاء جزء: '+it.t);save();syncAlarmsSoon()}dayCheck(false)}
+ if(tok&&!(IM[tok]&&S.done[tok])){if(brk>0)startBreak(tok,brk);else autoStart(tok)}
  else{render();fxSync()}}
-function startBreak(next,mins){if(!mins){autoStart(next);return}T={id:null,phase:'break',next,breakMs:mins*60000,expected:mins*60000,st:'run',s:Date.now(),acc:0,sid:'break-'+Date.now(),rep:false};tmSet();FXON=1;render()}
+function startBreak(next,mins){if(!mins){autoStart(next);return}T={id:null,phase:'break',next,breakMs:mins*60000,expected:mins*60000,st:'run',s:Date.now(),acc:0,sid:'break-'+Date.now(),rep:false};tmSet();if(!FXON){FXON=1;navPush('fx')}render()}
 function finishBreak(notify=true){if(T.phase!='break')return;const next=T.next;
  if(notify){natureChime();timerNotice('انتهى وقت الراحة',(function(){const n=tokInfo(next);return n?'حان وقت العودة إلى '+n.title:'حان وقت العودة إلى الدراسة.'})(),'break-'+T.sid)}
  T={};tmSet();if(next)autoStart(next);else{const f=flWork()[0];if(f)autoStart(tokOf(f));else render()}}
@@ -3642,7 +3803,7 @@ const stars=q=>q?'<span class="stars" aria-label="آخر تقييم '+q+' من 5
 
 // ===== مؤقّت المراجعة (جلسة وعدّاد تصاعدي كالدراسة) =====
 function rvStart(b){if(T.id)tend(1);if(T.phase=='break')T={};
- T={rv:{s:b.s,k:b.k,u:b.u,list:rvList(b.s).map(x=>x.lid)},phase:'study',expected:Math.max(1,blkMins(b))*60000,st:'run',s:Date.now(),acc:0,sid:'rv-'+Date.now()+'-'+Math.random().toString(36).slice(2,6)};tmSet();FXON=1;render()}
+ T={rv:{s:b.s,k:b.k,u:b.u,list:rvList(b.s).map(x=>x.lid)},phase:'study',expected:Math.max(1,blkMins(b))*60000,st:'run',s:Date.now(),acc:0,sid:'rv-'+Date.now()+'-'+Math.random().toString(36).slice(2,6)};tmSet();if(!FXON){FXON=1;navPush('fx')}render()}
 function rvStartLesson(lid){const i=rrInfo(lid);if(!i.it)return;if(T.id)tend(1);if(T.phase=='break')T={};
  T={rv:{s:i.it.s,k:'rc',u:0,list:[lid],solo:1},phase:'study',expected:revMinsOf(i)*60000,st:'run',s:Date.now(),acc:0,sid:'rv-'+Date.now()+'-'+Math.random().toString(36).slice(2,6)};tmSet();RVC=0;FXON=1;navPush('fx');render()}
 function rvElapsed(){if(!T.rv||T.phase!='study'||T.st!='run')return;T.acc=Math.min(cur(),(+T.expected||cur()));natureChime();timerNotice('انتهى وقت المراجعة: '+(NM[T.rv.s]||''),'هل أنهيت؟ أكّد وقيّم مراجعتك أو مدّد الوقت.','rv-'+T.sid);T.st='pause';T.phase='confirm';tmSet();if(!FXON){FXON=1;navPush('fx')}render()}
@@ -3651,14 +3812,17 @@ function rvEnd(q){if(!T.rv)return;const el=cur(),h=el/36e5,r=T.rv;T={};tmSet();
  if(h>=.01&&!r.solo){S.log.push({id:'rv_'+r.s+'_'+r.k,h,at:Date.now(),sid:'rvt-'+Date.now()});save()}if(!q)render()}
 // إنهاء المراجعة: يُسجَّل الوقت ثم يُطلب التقييم
 function rvDone(){if(!T.rv)return;const el=cur(),h=el/36e5,r=T.rv,sid=T.sid;
- RVRATE={r,h,sid,q:{},e:{}};T={};tmSet();FXON=1;if(!r.list.length)rvSave(true);else render()}
+ const W=flWork(),i0=W.findIndex(x=>x.rv&&x.s===r.s&&x.k===r.k),b=W[i0],nx=b?W[i0+1]||null:null;
+ RVRATE={r,h,sid,q:{},e:{},b,nx:nx?tokOf(nx):null,brk:nx?brkAfter(b.bk):0};T={};tmSet();FXON=1;if(!r.list.length)rvSave(true);else render()}
 function rvSave(skip){if(!RVRATE)return;const R0=RVRATE,r=R0.r,now=Date.now();
  if(!r.solo&&R0.h>=.01){S.log=S.log.filter(l=>l.sid!='rvt-'+R0.sid);S.log.push({id:'rv_'+r.s+'_'+r.k,h:R0.h,at:now,sid:'rvt-'+R0.sid});const R=S.rev[r.k]=Object.assign({d:{}},S.rev[r.k]);R.d[r.s]=1;R.t=now}
  if(!skip)r.list.forEach((lid,ix)=>{const q=R0.q[lid];if(!q)return;S.log.push({id:'rr_'+lid,h:r.solo&&ix==0?R0.h:0,at:now+ix,sid:'rr-'+R0.sid+'-'+lid,rr:{lid,q,e:String(R0.e[lid]||'').slice(0,400)}});note('تقييم مراجعة '+(IM[lid]?IM[lid].t:'')+': '+q+'/5')});
  else if(r.solo&&R0.h>=.01)S.log.push({id:'rr_'+r.list[0],h:R0.h,at:now,sid:'rr-'+R0.sid+'-t',rr:{lid:r.list[0],q:0,e:''}});
  RVRATE=null;save();syncAlarmsSoon();const cel=dayCheck(true);
  if(r.solo){FXON=0;navPop();RVC=1;render();if(cel)celShow();return}
- const nx=flWork()[0];if(nx&&!(nx.id&&S.done[nx.id])){const tok=tokOf(nx);const all=flowBlocks(),ai=all.indexOf(all.find(x=>x.bk===nx.bk));const prev=all[ai-1];const brk=prev&&prev.br?Math.round(prev.e-prev.a):0;if(brk>0){flAfter(brk);startBreak(tok,brk)}else autoStart(tok)}else{render();fxSync()}
+ if(R0.b)flDone(R0.b,R0.brk);
+ let tok=R0.nx;if(!tok||(IM[tok]&&S.done[tok])){const f=flWork()[0];tok=f?tokOf(f):null}
+ if(tok){if(R0.brk>0&&tok===R0.nx)startBreak(tok,R0.brk);else autoStart(tok)}else{render();fxSync()}
  if(cel)celShow()}
 function rvManualDone(b){const s=b.s,k=b.k,R=S.rev[k]=Object.assign({d:{}},S.rev[k]),id='rv_'+s+'_'+k;S.log=S.log.filter(l=>l.id!=id);R.d[s]=1;S.log.push({id,h:b.u*.25,at:Date.now()});R.t=Date.now();save();const cel=dayCheck(true);render();if(cel)celShow()}
 
@@ -3850,7 +4014,7 @@ setTimeout(mrLoop,300);
 let TKD={};
 function tkEl(){let e=document.getElementById('tktop');if(!e){e=document.createElement('div');e.id='tktop';e.className='tktop';e.setAttribute('role','alert');e.hidden=true;document.body.appendChild(e)}return e}
 function tkTick(){const e=tkEl();let show=false;
- try{if(!GATE()&&!NOPLAN()&&!(WZ&&WZ.on)&&!FXON&&!(T.id||T.rv||T.phase=='break')&&today()>=D0&&today()<=B2){const b=flWork()[0];
+ try{if(!GATE()&&!NOPLAN()&&!(WZ&&WZ.on)&&!FXON&&!(T.id||T.rv||T.phase=='break')&&!(TAB==0&&document.querySelector('.tdy.is-now,.sx-hero'))&&today()>=D0&&today()<=B2){const b=flWork()[0];
    if(b&&b.pa!=null&&!flGet()){const m=nowMin(),key=today().getTime()+'|'+b.bk;if(m>=b.pa&&m<b.pa+30&&!TKD[key]){show=true;
     if(e.dataset.k!==key){e.dataset.k=key;e.innerHTML='<img src="icon-192.png" alt="" width="40" height="40"><span class="tk-tx"><b>⏰ موعد مهمتك الآن</b><small>'+esc(titleOf(b))+' · '+dur(b.p)+'</small></span><button class="tk-go" data-x="tkgo" data-bk="'+esc(b.bk)+'">ابدأ</button><button class="tk-x" data-x="tkclose" data-k="'+esc(key)+'" aria-label="لاحقاً">✕</button>'}}}}}catch(x){}
  e.hidden=!show;if(!show)e.dataset.k=''}
