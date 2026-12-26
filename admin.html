@@ -6,43 +6,56 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <title>لوحة هدفك</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Reem+Kufi:wght@600&display=swap">
 <link rel="icon" href="favicon.svg">
 <style>
-:root{--bg:#F3EBDD;--sf:#FBF7EE;--tx:#183D34;--mu:#56695F;--ln:#DCD2BE;--ac:#183D34;--on:#F3EBDD;--gd:#B86F50;--ok:#2C6F4F;--bd:#A8452F;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#0E211C;--sf:#14302A;--tx:#F3EBDD;--mu:#A9B8AB;--ln:#27453D;--ac:#DDBD76;--on:#0E211C;--gd:#D98B68;--ok:#7FC49B;--bd:#E88A74;color-scheme:dark}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:400 16px/1.7 "IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,system-ui,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-main,header,nav{max-width:640px;margin:0 auto;padding:0 14px}
-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:14px}
-h1{font-size:1.35rem;margin:0}h2{font-size:1.05rem;margin:0 0 8px}
-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
-nav button{padding:8px 2px;font-size:.9rem}
-nav button[aria-current]{background:var(--ac);color:var(--on);border-color:var(--ac)}
+:root{--bg:#F3EBDD;--sf:#FFFBF3;--tx:#183D34;--mu:#56695F;--ln:#E0D6C2;--ac:#183D34;--on:#F3EBDD;--gd:#B86F50;--ok:#2C6F4F;--bd:#A8452F;--hero:#183D34;--soft:#EDE4D1;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0E211C;--sf:#14302A;--tx:#F3EBDD;--mu:#A9B8AB;--ln:#27453D;--ac:#DDBD76;--on:#0E211C;--gd:#D98B68;--ok:#7FC49B;--bd:#E88A74;--hero:#1F473C;--soft:#1B3B33;color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--tx);font:400 15px/1.7 "IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,system-ui,sans-serif;overflow-wrap:break-word;padding:env(safe-area-inset-top,0) 0 calc(24px + env(safe-area-inset-bottom,0px))}
+main,header,nav{width:calc(100% - 24px);max-width:680px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;padding:12px 14px;background:var(--hero);color:#F3EBDD;border-radius:18px}
+h1,h2{font-family:"Reem Kufi","IBM Plex Sans Arabic",Tahoma,sans-serif;line-height:1.5}
+h1{font-size:1.3rem;margin:0}h2{font-size:1.1rem;margin:0 0 8px}
+#who{display:flex;gap:6px}
+#who button{display:flex;align-items:center;gap:6px;background:transparent;color:#F3EBDD;border-color:#F3EBDD55;padding:6px 10px}
+svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+nav:empty{display:none}
+nav button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0;font-size:.74rem;line-height:1.5;white-space:nowrap}
+nav button[aria-current]{background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:700}
+.ph{margin:18px 4px 0}.ph h2{font-size:1.4rem;margin:0}.ph p{margin:0;color:var(--mu)}
 .card{background:var(--sf);border:1px solid var(--ln);border-radius:18px;padding:16px;margin:12px 0}
-button,.btn{font:inherit;border:1px solid var(--ln);background:var(--sf);color:var(--tx);border-radius:12px;padding:9px 14px;cursor:pointer;min-height:44px}
-button.pr{background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:700;width:100%}
-button:disabled{opacity:.5;cursor:default}
-input,textarea,select{font:inherit;width:100%;padding:10px;border:1px solid var(--ln);border-radius:12px;background:var(--bg);color:var(--tx);min-height:44px}
-input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--ac)}
-input[type=color]{padding:3px;height:48px}
+button{font:inherit;border:1px solid var(--ln);background:var(--sf);color:var(--tx);border-radius:12px;padding:9px 14px;cursor:pointer;min-height:44px;line-height:1.5}
+button.pr{display:block;width:100%;margin-top:14px;background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:700}
+button:disabled{opacity:.5;cursor:default}button:focus-visible{outline:3px solid var(--gd);outline-offset:2px}
+input,textarea,select{font:inherit;display:block;width:100%;margin-top:6px;padding:10px 12px;border:1px solid var(--ln);border-radius:12px;background:var(--bg);color:var(--tx);min-height:46px}
+textarea{resize:vertical}
+input[type=checkbox]{width:22px;height:22px;min-height:0;margin:0;flex:none;accent-color:var(--ac)}
+input[type=color]{padding:4px}
 input.ltr,textarea.ltr{direction:ltr;text-align:left;font-family:ui-monospace,monospace;font-size:.85rem}
-label{display:block;margin-top:10px;font-weight:600;font-size:.92rem}
+label{display:block;margin-top:12px;font-weight:600}
 label.ck{display:flex;gap:10px;align-items:center;font-weight:400}
-small,.mu{color:var(--mu)}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+small{display:block;margin-top:6px;font-size:.82rem;color:var(--mu)}.mu{color:var(--mu)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.grid>div:not(.stat){display:flex;flex-direction:column;justify-content:flex-end}
 .stat{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:12px}
-.stat b{display:block;font-size:1.7rem;line-height:1.2}
-.msg{border-inline-start:4px solid var(--ok);padding:8px 12px;margin:10px 0;background:var(--sf);border-radius:10px;white-space:pre-line;overflow-wrap:anywhere}
-.msg.bad{border-color:var(--bd)}
-.u{border-top:1px solid var(--ln);padding:10px 0;overflow-wrap:anywhere}
+.stat b{display:block;font-size:1.6rem;line-height:1.3}.stat small{margin:0}
+.hero{background:var(--hero);color:#F3EBDD;border:0}.hero small{color:#C9D3C4}
+.hero>b{display:block;font-size:3.2rem;line-height:1.2;color:#DDBD76}
+.hero .grid{border-top:1px solid #F3EBDD33;margin-top:10px;padding-top:10px}.hero .grid b{font-size:1.4rem}
+.kv{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;margin-top:8px}
+.track{height:7px;border-radius:9px;background:var(--soft);overflow:hidden}.track i{display:block;height:100%;background:var(--gd)}
+.bars{display:flex;align-items:flex-end;gap:3px;height:90px;direction:ltr}.bars i{flex:1;background:var(--ac);border-radius:4px 4px 0 0;min-height:2px}
+.u{border:1px solid var(--ln);border-radius:14px;padding:12px;margin-top:10px;overflow-wrap:anywhere}
+.uh{display:flex;gap:10px;align-items:center}.uh>div{flex:1}.uh b,.uh span{display:block}
+.uh .av{flex:none;width:42px;height:42px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:700}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;background:var(--soft);border-radius:10px;padding:6px;margin-top:8px}.mini b,.mini small{display:block;margin:0}
+.msg{border-inline-start:4px solid var(--ok);padding:10px 12px;margin:12px 0;background:var(--sf);border-radius:10px;white-space:pre-line;overflow-wrap:anywhere}.msg.bad{border-color:var(--bd)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
-.step{display:flex;gap:10px}.step>i{font-style:normal;font-weight:700;color:var(--mu)}.step.y>i{color:var(--ok)}
-a{color:var(--ac)}
-ul{padding-inline-start:20px;margin:6px 0}
-.pv{border-radius:16px;padding:16px;border:1px solid var(--ln);margin-top:12px}
-.pv b{font-size:1.1rem}.pv .pb{display:inline-block;border-radius:10px;padding:8px 14px;margin-top:8px}.pv i{display:block;height:6px;border-radius:6px;width:60%;margin-top:10px}
-.bars{display:flex;align-items:flex-end;gap:3px;height:80px;direction:ltr}.bars i{flex:1;background:var(--ac);border-radius:4px 4px 0 0;min-height:2px}
-.kv{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--ln);padding:5px 0}
+.step{display:flex;gap:10px}.step>i{flex:none;font-style:normal;font-weight:700;color:var(--mu)}.step.y>i{color:var(--ok)}
+a{color:var(--ac)}p{overflow-wrap:anywhere}
+.pv{border-radius:16px;padding:16px;border:1px solid var(--ln);margin-top:12px}.pv .pb{display:inline-block;border-radius:10px;padding:8px 14px;margin-top:8px}.pv i{display:block;height:6px;border-radius:6px;width:60%;margin-top:10px}
 </style>
 </head>
 <body>
@@ -162,15 +175,16 @@ const reload=()=>'<div class="row"><button data-a="stats">تحديث الأرق�
 function vHome(){if(!ST)return'<div class="card"><button class="pr" data-a="stats">عرض الأرقام</button></div>';
  const U=ST.users,d=day0(),n=f=>U.filter(f).length,done=U.reduce((t,u)=>t+(+u.done||0),0),days=Array.from({length:14},(_,i)=>{const a=d-(13-i)*864e5;return n(u=>u.first>=a&&u.first<a+864e5)}),mx=Math.max(1,...days),vers={};U.forEach(u=>vers[u.ver]=(vers[u.ver]||0)+1);
  return(LOCK?'':'<div class="msg bad">اللوحة بلا رمز. عيّنه من قسم «الأمان».</div>')
- +'<div class="grid">'+box(U.length,'كل المستخدمين')+box(n(u=>u.last>=d),'نشطون اليوم')+box(n(u=>u.last>=d-6*864e5),'نشطون آخر 7 أيام')+box(n(u=>u.last>=d-29*864e5),'نشطون آخر 30 يوم')+box(n(u=>u.first>=d),'جدد اليوم')+box(n(u=>u.first>=d-6*864e5),'جدد آخر 7 أيام')+box(n(gone),'غائبون أكثر من 14 يوم')+box(U.length?(done/U.length).toFixed(1):0,'متوسط الحصص المنجزة')+'</div>'
+ +'<div class="card hero"><small>نشطون اليوم</small><b>'+n(u=>u.last>=d)+'</b><div class="grid"><div><b>'+U.length+'</b><small>كل المستخدمين</small></div><div><b>'+n(u=>u.first>=d)+'</b><small>جدد اليوم</small></div></div></div>'
+ +'<div class="grid">'+box(n(u=>u.last>=d-6*864e5),'نشطون آخر 7 أيام')+box(n(u=>u.last>=d-29*864e5),'نشطون آخر 30 يوم')+box(n(u=>u.first>=d-6*864e5),'جدد آخر 7 أيام')+box(n(gone),'غائبون أكثر من 14 يوم')+box(U.length?(done/U.length).toFixed(1):0,'متوسط الحصص المنجزة')+box(n(u=>u.pwa),'ثبّتوا التطبيق')+'</div>'
  +'<div class="card"><h2>المستخدمون الجدد، آخر 14 يوم</h2><div class="bars" role="img" aria-label="'+days.join('، ')+'">'+days.map(v=>'<i style="height:'+v/mx*100+'%" title="'+v+'"></i>').join('')+'</div><small>أعلى يوم: '+Math.max(...days)+' · اليوم: '+days[13]+'</small></div>'
- +'<div class="card"><h2>تفصيل</h2>'+kv('مسجّلون / ضيوف',n(u=>u.signed)+' / '+n(u=>!u.signed))+['android','ios','web'].map((p,i)=>kv(['أندرويد','آيفون','كمبيوتر وغيره'][i],n(u=>u.platform==p))).join('')+kv('ثبّتوا التطبيق',n(u=>u.pwa))+Object.keys(vers).sort().reverse().map(v=>kv('على النسخة '+v,vers[v])).join('')+'</div>'
+ +'<div class="card"><h2>من هم المستخدمون</h2>'+[['مسجّلون',n(u=>u.signed)],['ضيوف',n(u=>!u.signed)],['أندرويد',n(u=>u.platform=='android')],['آيفون',n(u=>u.platform=='ios')],['كمبيوتر وغيره',n(u=>u.platform=='web')]].concat(Object.keys(vers).sort().reverse().map(v=>['على النسخة '+v,vers[v]])).map(([k,v])=>kv(k,v)+'<div class="track"><i style="width:'+(U.length?v/U.length*100:0)+'%"></i></div>').join('')+'</div>'
  +(CF?'<div class="card"><h2>الإعلان: '+(CF.announce.on?'منشور الآن':'متوقف')+'</h2><p>'+esc(CF.announce.title)+'</p><button data-a="tab" data-t="ann">إدارة الإعلان</button></div>':'')
  +'<small>«نشط اليوم» يعني فتح التطبيق بعد منتصف الليل بتوقيتك. الضيف يُحسب لكل متصفح، وقد يتكرر إذا مسح بياناته.</small>'+reload()}
 const sel=(id,v,o)=>'<select id="'+id+'" aria-label="'+id+'">'+o.map(([k,l])=>'<option value="'+k+'"'+(k==v?' selected':'')+'>'+l+'</option>').join('')+'</select>';
-function vUsers(){if(!ST)return vHome();return'<div class="card"><h2>المستخدمون</h2><input id="q" type="search" placeholder="ابحث بالاسم أو الإيميل" aria-label="بحث">'+sel('filt',FILT,[['all','الكل'],['signed','المسجّلون'],['guest','الضيوف'],['today','نشطون اليوم'],['gone','غائبون +14 يوم']])+sel('sort',SORT,[['last','الأحدث فتحاً'],['first','الأحدث انضماماً'],['done','الأكثر إنجازاً']])+'<div id="ul">'+userList('')+'</div></div><div class="row"><button data-a="csv">تنزيل CSV</button></div>'+reload()}
+function vUsers(){if(!ST)return vHome();return'<div class="card"><input id="q" type="search" placeholder="ابحث بالاسم أو الإيميل" aria-label="بحث"><div class="grid">'+sel('filt',FILT,[['all','الكل'],['signed','المسجّلون'],['guest','الضيوف'],['today','نشطون اليوم'],['gone','غائبون +14 يوم']])+sel('sort',SORT,[['last','الأحدث فتحاً'],['first','الأحدث انضماماً'],['done','الأكثر إنجازاً']])+'</div><div id="ul">'+userList('')+'</div></div><div class="row"><button data-a="csv">تنزيل CSV</button></div>'+reload()}
 function userList(q){const F={all:()=>1,signed:u=>u.signed,guest:u=>!u.signed,today:u=>u.last>=day0(),gone},L=ST.users.filter(u=>F[FILT](u)&&(!q||((u.name||'')+' '+(u.email||'')).toLowerCase().includes(q.toLowerCase()))).sort((a,b)=>(b[SORT]||0)-(a[SORT]||0));
- return'<small>النتائج: '+L.length+(L.length>200?' (تظهر أول 200)':'')+'</small>'+L.slice(0,200).map(u=>'<div class="u"><b>'+esc(u.signed?u.name||'بلا اسم':'ضيف')+'</b>'+(u.signed?'<br><span dir="ltr">'+esc(u.email)+'</span>':'')+kv('آخر فتح',ago(u.last)+' ('+when(u.last)+')')+kv('انضم',when(u.first))+kv('أيام الاستخدام',+u.days||0)+kv('حصص منجزة',+u.done||0)+kv('عدد المواد',+u.subs||0)+kv('الجهاز والنسخة',(u.platform||'')+' · '+(u.ver||''))+'</div>').join('')}
+ return'<small>النتائج: '+L.length+(L.length>200?' (تظهر أول 200)':'')+'</small>'+L.slice(0,200).map(u=>{const name=u.signed?u.name||'بلا اسم':'ضيف',m=(v,l)=>'<div><b>'+(+v||0)+'</b><small>'+l+'</small></div>';return'<div class="u"><div class="uh"><span class="av">'+esc(Array.from(name)[0])+'</span><div><b>'+esc(name)+'</b>'+(u.signed?'<span class="mu" dir="ltr">'+esc(u.email)+'</span>':'')+'</div></div>'+kv('آخر فتح',ago(u.last))+'<div class="mini">'+m(u.days,'أيام استخدام')+m(u.done,'حصص منجزة')+m(u.subs,'مواد')+'</div><small>انضم: '+when(u.first)+'<br>آخر فتح: '+when(u.last)+'<br>الجهاز: '+({android:'أندرويد',ios:'آيفون',web:'كمبيوتر وغيره'}[u.platform]||'غير معروف')+'، النسخة '+esc(u.ver)+'</small></div>'}).join('')}
 function csv(){const q=v=>{let s=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
  return'\ufeff'+[['النوع','الاسم','الإيميل','أول فتح','آخر فتح','أيام الاستخدام','الحصص المنجزة','المواد','الجهاز','النسخة']].concat(ST.users.map(u=>[u.signed?'مسجّل':'ضيف',u.name,u.email,when(u.first),when(u.last),u.days,u.done,u.subs,u.platform,u.ver])).map(r=>r.map(q).join(',')).join('\r\n')}
 function vAnn(){if(!CF)return'<div class="card"><button class="pr" data-a="cfg">تحميل الإعلان</button></div>';const a=CF.announce;
@@ -220,11 +234,14 @@ function vSetup(){const step=(ok,t)=>'<div class="step'+(ok?' y':'')+'"><i>'+(ok
  const pid=window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.projectId;
  h+='<div class="card"><h2>3) قفل المالك</h2>'+(USER?'<p>القواعد ستجعل <b dir="ltr">'+esc(USER.email)+'</b> المالك الوحيد.</p><button class="pr" data-a="rules">انسخ قواعد الحماية</button><textarea id="rulesbox" class="ltr" rows="5" readonly aria-label="قواعد الحماية">'+esc(RULES.replace('OWNER_EMAIL',USER.email))+'</textarea>'+(pid?'<p><a target="_blank" rel="noopener" href="https://console.firebase.google.com/project/'+encodeURIComponent(pid)+'/firestore/rules">افتح صفحة القواعد</a> ثم الصق فوق الموجود واضغط Publish.</p>':''):'<p class="mu">ادخل بحساب Google أولاً، فتُكتب القواعد بإيميلك تلقائياً.</p>'+(cfgOn()?'<button data-a="in">الدخول باستخدام Google</button>':''))+'</div>';
  return h}
+const IC={home:'<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0112 0M16 5a3.500 3.500 0 010 6.500M18 15a6 6 0 013 5"/>',ann:'<path d="M4 9v6h3l9 5V4L7 9zM20 9v6"/>',content:'<path d="M6 3h9l4 4v14H6zM9 11h7M9 15h7"/>',look:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 8h7M12 16h7"/>',deploy:'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',log:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>',sec:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',setup:'<path d="M4 7h10M19 7h1M4 17h1M10 17h10"/><circle cx="16.500" cy="7" r="2.500"/><circle cx="7.500" cy="17" r="2.500"/>',out:'<path d="M9 4H5v16h4M15 8l4 4-4 4M19 12H9"/>'};
+const ic=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+IC[k]+'</svg>';
+const PAGE={home:['الرئيسية','حال التطبيق بنظرة واحدة'],users:['المستخدمون','كل من فتح التطبيق، مع البحث والفلترة'],ann:['الإعلان','رسالة تظهر لكل الطلاب'],content:['المحتوى','العبارات والعِبر والميزات'],look:['المظهر','ألوان التطبيق عند الطلاب'],deploy:['النشر','رفع نسخة جديدة أو الرجوع لسابقة'],log:['السجل','ما جرى في اللوحة'],sec:['الأمان','رمز الدخول والقفل'],setup:['الإعداد','ربط GitHub و Firebase']};
 function render(){const views={home:vHome,users:vUsers,ann:vAnn,content:vContent,look:vLook,deploy:vDeploy,log:vLog,sec:vSec,setup:vSetup},msg=MSG?'<div class="msg'+(BAD?' bad':'')+'" role="status">'+esc(MSG)+'</div>':'';
  if(!LREADY||(LOCK&&!UNLOCKED)){$('nav').innerHTML=$('who').innerHTML='';$('m').innerHTML=msg+(LREADY?vLock():'<div class="card mu">جارٍ التحقق…</div>');return}
- $('nav').innerHTML=TABS.map(([k,l])=>'<button data-a="tab" data-t="'+k+'"'+(TAB==k?' aria-current="page"':'')+'>'+l+'</button>').join('');
- $('who').innerHTML='<button data-a="tab" data-t="setup">الإعداد</button>'+(USER?' <button data-a="out">خروج</button>':'');
- $('m').innerHTML=msg+((TAB!='setup'&&need())||views[TAB]())}
+ $('nav').innerHTML=TABS.map(([k,l])=>'<button data-a="tab" data-t="'+k+'"'+(TAB==k?' aria-current="page"':'')+'>'+ic(k)+'<span>'+l+'</span></button>').join('');
+ $('who').innerHTML='<button data-a="tab" data-t="setup">'+ic('setup')+'<span>الإعداد</span></button>'+(USER?'<button data-a="out">'+ic('out')+'<span>خروج</span></button>':'');
+ $('m').innerHTML='<div class="ph"><h2>'+PAGE[TAB][0]+'</h2><p>'+PAGE[TAB][1]+'</p></div>'+msg+((TAB!='setup'&&need())||views[TAB]())}
 async function connect(){if(!cfgOn()){AUTH_READY=LREADY=true;return}
  AD=window.__ADMIN_ADAPTER__||await fbAdmin(window.FIREBASE_CONFIG);
  try{LOCK=(await AD.getConfig()).lock||null;save('adm_lock',LOCK)}catch(e){}LREADY=true;render();
