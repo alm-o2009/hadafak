@@ -259,7 +259,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  else if(a=='forgot')run('ندخلك',async()=>{await AD.signIn();await AD.counts();UNLOCKED=true;TAB='sec';logAct('فتح بحساب المالك بدل الرمز');say('اختر رمزاً جديداً.')});
  else if(a=='setcode'){const x=$('nc').value;if(x.length<8||x!==$('nc2').value){say('الرمز 8 خانات على الأقل، والخانتان متطابقتان.',true);return render()}run('نحفظ الرمز',async()=>{const c=await AD.getConfig(),salt=hex(crypto.getRandomValues(new Uint8Array(16)));c.lock={s:salt,h:await kdf(x,salt)};await AD.saveConfig(JSON.stringify(c));LOCK=c.lock;UNLOCKED=true;save('adm_lock',LOCK);CF=null;logAct('تغيّر رمز اللوحة');say('✓ حُفظ الرمز، وصار مطلوباً على كل جهاز.')})}
  else if(a=='lockn'){UNLOCKED=false;say('');render()}
- else if(a=='anpub'||a=='anoff'){const on=a=='anpub',n=CF.announce;if(on&&!n.title&&!n.body){say('اكتب عنواناً أو نصاً.',true);return render()}run('ننشر',async()=>{n.on=on;await AD.saveConfig(JSON.stringify(CF));logAct(on?'نُشر إعلان: '+(n.title||n.body):'أُوقف الإعلان');say(on?'✓ نُشر الإعلان. يصل للطلاب خلال دقائق.':'✓ أُوقف الإعلان.')})}
+ else if(a=='anpub'||a=='anoff'){const on=a=='anpub',n=CF.announce;if(on&&!n.title&&!n.body){say('اكتب عنواناً أو نصاً.',true);return render()}run('ننشر',async()=>{n.on=on;const c=await AD.getConfig();c.announce=n;await AD.saveConfig(JSON.stringify(c));logAct(on?'نُشر إعلان: '+(n.title||n.body):'أُوقف الإعلان');say(on?'✓ نُشر الإعلان. يصل للطلاب خلال دقائق.':'✓ أُوقف الإعلان.')})}
  else if(a=='out')run('نخرج',async()=>{await AD.signOut();say('')});
  else if(a=='stats')run('نجلب الأرقام',loadStats);
  else if(a=='cfg')run('نحمّل المحتوى',loadCfg);
@@ -267,7 +267,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  else if(a=='radd'){CF.reflections.push({t:'',b:''});render()}
  else if(a=='rdel'){CF.reflections.splice(+b.dataset.i,1);render()}
  else if(a=='preset'){CF.theme=PRESETS[+b.dataset.i][1]&&Object.assign({},PRESETS[+b.dataset.i][1]);say('');render()}
- else if(a=='pub'){const bad=themeBad(CF.theme);if(bad){say(bad,true);return render()}run('ننشر',async()=>{const out=Object.assign({},CF,{reflections:CF.reflections.filter(r=>r.b)});await AD.saveConfig(JSON.stringify(out));logAct('نُشر المحتوى والمظهر');say('✓ نُشر. يظهر للطلاب عند فتحهم التطبيق (خلال دقائق).')})}
+ else if(a=='pub'){const bad=themeBad(CF.theme);if(bad){say(bad,true);return render()}run('ننشر',async()=>{const c=await AD.getConfig(),out=Object.assign({},CF,{reflections:CF.reflections.filter(r=>r.b),announce:c.announce,lock:c.lock});await AD.saveConfig(JSON.stringify(out));logAct('نُشر المحتوى والمظهر');say('✓ نُشر. يظهر للطلاب عند فتحهم التطبيق (خلال دقائق).')})}
  else if(a=='gh'){const repo=$('repo').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/\/$|\.git$/g,''),token=$('tok').value.trim()||(G&&G.token)||'';
   if(!/^[\w.-]+\/[\w.-]+$/.test(repo)||!token){say('اكتب المستودع بصيغة اسمك/الاسم، ثم الصق الرمز.',true);return render()}
   run('نفحص الربط',async()=>{const prev=G;G={repo,token,branch:'main'};try{const r=await gh('');G.branch=r.default_branch||'main';await repoState()}catch(x){G=prev;throw x}save('adm_gh',G);say('✓ GitHub مربوط.')})}
