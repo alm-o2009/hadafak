@@ -2018,6 +2018,11 @@ body{background:var(--bg)}
 .goal-line span{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}.goal-line>i{display:block;height:8px;margin-top:10px;border-radius:8px;background:var(--ln);overflow:hidden}.goal-line>i>i{display:block;height:100%;background:var(--ac)}
 .more>summary{cursor:pointer;font-weight:700;min-height:28px}#app .wz .g2b{grid-template-columns:1fr}
 </style>
+<style id="v24-sections">
+#app .seg+p.mu,#app .road-card,#app .gth-au:has(.chip.ok){display:none!important}
+.sj-nx{margin:12px 0 6px;padding:10px 12px;border-radius:12px;background:var(--bg)}.sj-nx small{display:block;color:var(--mu)}
+.alog>summary{cursor:pointer;font-weight:700}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><defs><radialGradient id="hd-bg" cx=".30" cy=".22" r="1.1"><stop offset="0" stop-color="#2D6757"/><stop offset=".5" stop-color="#1A4338"/><stop offset="1" stop-color="#0D2822"/></radialGradient>
@@ -2465,7 +2470,7 @@ function dateTxt(i,SM){const t0=today().getTime(),kind=i.b?'متراكمة':'ج�
  return x}
 function viewSubjects(P){const A=act(),SM=schedMap(P),ord=L=>{const px=i=>i.ix,dk=i=>SM[i.id]||i.r.getTime();return L.filter(i=>!S.done[i.id]).sort((a,b)=>dk(a)-dk(b)||px(a)-px(b)).concat(L.filter(i=>S.done[i.id]).sort((a,b)=>S.done[a.id]-S.done[b.id]))};let h='<h1>\u0627\u0644\u0645\u0648\u0627\u062f</h1>';
  Object.keys(NM).forEach(s=>{const L=ITEMS.filter(i=>i.s==s),dn=L.filter(i=>S.done[i.id]),tot=L.reduce((x,i)=>x+i.h,0),rem=L.filter(i=>!S.done[i.id]),dh=dn.reduce((x,i)=>x+i.h,0)+rem.reduce((x,i)=>x+progressOf(i.id),0),rh=rem.reduce((x,i)=>x+remainingOf(i.id),0),ds=dn.filter(i=>A[i.id]>0),ratio=ds.length>=2?ds.reduce((x,i)=>x+A[i.id],0)/ds.reduce((x,i)=>x+i.h,0):0,pend=rem.filter(i=>S.pz[i.id]>Date.now()).length,wk=[latest('w',s),latest('q',s)].filter(x=>x).join(' \u00b7 ');
-  h+='<div class="card '+s+'"><div class="row"><b class="sbj">'+subjSvg(NM[s])+NM[s]+'</b><small>'+dn.length+' \u0645\u0646 '+L.length+'</small></div><div class="bar"><i style="width:'+(tot?Math.min(100,dh/tot*100):0)+'%"></i></div><small>\u0645\u0643\u062a\u0645\u0644\u0629 '+dn.length+' \u00b7 \u0645\u062a\u0628\u0642\u064a\u0629 '+rem.length+(pend?' (\u0645\u0646\u0647\u0627 '+pend+' \u0645\u0624\u062c\u0644\u0629)':'')+' \u00b7 \u0627\u0644\u0633\u0627\u0639\u0627\u062a \u0627\u0644\u0645\u062a\u0628\u0642\u064a\u0629 '+dur(rh)+'<br>\u0645\u062f\u0629 \u0627\u0644\u062d\u0635\u0629 '+dur(lessonH(s,L))+(s=='g'?' (\u0648\u0635\u0641\u062d\u0629 \u0627\u0644\u062d\u0641\u0638 \u0646\u0635\u0641 \u0633\u0627\u0639\u0629)':'')+' \u00b7 \u062a\u0646\u062a\u0647\u064a '+(P.fin[s]?fm(P.fin[s]):'\u2014')+(ratio?' \u00b7 \u0648\u0642\u062a\u0643 \u0627\u0644\u0641\u0639\u0644\u064a '+Math.round(ratio*100)+'% \u0645\u0646 \u0627\u0644\u0645\u062e\u0637\u0637':'')+'</small>'+(wk?'<br><small>\u0644\u0644\u0645\u0631\u0627\u062c\u0639\u0629: '+esc(wk)+'</small>':'')
+  h+='<div class="card '+s+'"><div class="row"><b class="sbj">'+subjSvg(NM[s])+NM[s]+'</b><small>'+dn.length+' \u0645\u0646 '+L.length+'</small></div><div class="bar"><i style="width:'+(tot?Math.min(100,dh/tot*100):0)+'%"></i></div><div class="sj-nx"><small>الدرس التالي</small><b>'+(rem[0]?esc(rem[0].t):'أنهيت كل الدروس')+'</b></div><small>باقي '+dur(rh)+' · تنتهي '+(P.fin[s]?fm(P.fin[s]):'—')+(pend?' · '+pend+' مؤجلة':'')+'</small>'+(wk?'<br><small>\u0644\u0644\u0645\u0631\u0627\u062c\u0639\u0629: '+esc(wk)+'</small>':'')
   +'<details><summary>\u0627\u0644\u062d\u0635\u0635</summary>'+ord(L).map(i=>{const pg=progressOf(i.id),stt=S.done[i.id]?'مكتملة':(S.pz[i.id]>Date.now()?'مؤجلة':(SM[i.id]==today().getTime()?'اليوم':(pg>0?'قيد الدراسة':(A[i.id]?'قيد الدراسة':'لم تبدأ'))));return '<div class="lr"><input type="checkbox" data-d="'+i.id+'"'+(S.done[i.id]?' checked':'')+' aria-label="مكتملة"><span>'+i.t+'<br><small>'+dateTxt(i,SM)+' · '+dur(i.h)+(pg?' · دُرس '+dur(pg)+' · متبقٍ '+dur(remainingOf(i.id)):'')+(A[i.id]?' · فعلي '+dur(A[i.id]):'')+'</small></span><span class="chip">'+stt+'</span>'+(pg>0&&!S.done[i.id]&&T.id!==i.id?'<button data-act="repeat" data-id="'+i.id+'">إعادة كاملة</button>':'')+'</div>'}).join('')+'</details></div>'});
  return h}
 function wkStart(){const t=today();return D(t.getFullYear(),t.getMonth(),t.getDate()-((t.getDay()+1)%7))}
@@ -2712,8 +2717,9 @@ function viewDone(P){const dn=Object.keys(S.done),t0=today().getTime(),w0=wkStar
  nT=dn.filter(id=>S.done[id]>=t0&&S.done[id]<nx(today()).getTime()).length,nW=doneInWeek(wkStart()).length,per={};
  dn.forEach(id=>{const s=snapOf(id).s;per[s]=(per[s]||0)+1});
  const fb=(a,v,l,on)=>'<button class="fb'+(on?' on':'')+'" data-act="'+a+'" data-v="'+v+'">'+l+'</button>';
- let h='<h1>الإنجازات</h1><p class="mu">المهام المنجزة وسجل أحداثها. إكمال المهمة لا يحذفها، ويمكنك إلغاء الإنجاز في أي وقت.</p>';
- h+='<div class="card"><div class="stats"><div><b>'+dn.length+'/'+ITEMS.length+'</b><small>منجزة حاليًا</small></div><div><b>'+nT+'</b><small>منجزة اليوم</small></div><div><b>'+nW+'</b><small>هذا الأسبوع</small></div></div></div>';
+ let h='<h1>الإنجازات</h1><p hidden></p>';
+
+if(dn.length||S.ev.length){h+='<details class="alog"'+(window.__al?' open':'')+' ontoggle="window.__al=this.open"><summary class="card">سجل المهام المنجزة ('+dn.length+')</summary>';
  h+='<div class="card"><div class="fl" style="margin-top:0">'+fb('dsec','done','المنجزة ('+dn.length+')',DF.sec=='done')+fb('dsec','log','سجل الأحداث ('+S.ev.length+')',DF.sec=='log')+'<button class="fb" data-act="dso">'+(DF.sort=='new'?'الأحدث أولًا':'الأقدم أولًا')+'</button></div>';
  h+='<input type="text" id="dq" placeholder="ابحث باسم المهمة أو المادة" value="'+esc(DF.q)+'" aria-label="بحث" style="margin-top:10px">';
  h+='<details id="dfd"'+(DF.fo?' open':'')+'><summary>تصفية حسب المادة والتاريخ'+((DF.s||DF.r!='all')?' · مفعّلة':'')+'</summary>';
@@ -2721,7 +2727,7 @@ function viewDone(P){const dn=Object.keys(S.done),t0=today().getTime(),w0=wkStar
  h+='<div class="fl">'+[['all','كل الأوقات'],['today','اليوم'],['week','هذا الأسبوع'],['month','آخر 30 يومًا'],['custom','تاريخ أو فترة']].map(x=>fb('dfr',x[0],x[1],DF.r==x[0])).join('')+'</div>';
  if(DF.r=='custom')h+='<div class="dts"><label for="dfrom">من</label><input type="date" id="dfrom" value="'+esc(DF.from)+'"><label for="dto">إلى</label><input type="date" id="dto" value="'+esc(DF.to)+'"></div><small class="mu">لعرض يوم واحد اختر التاريخ نفسه في الحقلين.</small>';
  h+='</details></div>';
- h+='<div class="card" id="dlist">'+dList()+'</div>';return h}
+ h+='<div class="card" id="dlist">'+dList()+'</div></details>'}return h}
 document.addEventListener('toggle',e=>{if(e.target&&e.target.id=='dfd')DF.fo=e.target.open},true);
 document.addEventListener('input',e=>{if(e.target.id=='dq'){DF.q=e.target.value;const l=$('dlist');if(l)l.innerHTML=dList()}});
 document.addEventListener('change',e=>{const t=e.target;if(t.id=='dfrom'){DF.from=t.value;render()}else if(t.id=='dto'){DF.to=t.value;render()}});
