@@ -169,7 +169,7 @@ async function loadCfg(){CF=await AD.getConfig();CF.announce=CF.announce||{};CF.
 // ===== الأقسام =====
 const TABS=[['home','الرئيسية'],['users','المستخدمون'],['ann','الإعلان'],['content','المحتوى'],['look','المظهر'],['deploy','النشر'],['log','السجل'],['sec','الأمان']];
 const need=()=>!cfgOn()?'<div class="card"><p>أكمل الإعداد أولاً.</p><button class="pr" data-a="tab" data-t="setup">فتح الإعداد</button></div>':!AUTH_READY?'<div class="card"><p class="mu">جارٍ التحقق…</p></div>':USER&&OWNER===false?'<div class="card"><p>هذا الحساب ليس المالك، أو قواعد الحماية لم تُنشر بعد (زر الإعداد).</p></div>':USER&&!OWNER?'<div class="card"><p class="mu">جارٍ التحقق…</p></div>':!USER?'<div class="card"><h2>دخول المالك</h2><p class="mu">ادخل بحساب Google الذي وضعته في قواعد الحماية.</p><button class="pr" data-a="in">الدخول باستخدام Google</button></div>':'';
-const box=(v,l)=>'<div class="stat"><b>'+v+'</b><small>'+l+'</small></div>',kv=(k,v)=>'<div class="kv"><span>'+k+'</span><b>'+esc(v)+'</b></div>';
+const box=(v,l)=>'<div class="stat"><b>'+v+'</b><small>'+l+'</small></div>',kv=(k,v)=>'<div class="kv"><span>'+esc(k)+'</span><b>'+esc(v)+'</b></div>';
 const day0=()=>new Date().setHours(0,0,0,0),gone=u=>u.last<Date.now()-14*864e5;
 const reload=()=>'<div class="row"><button data-a="stats">تحديث الأرقام</button></div><small>آخر جلب: '+when(ST.at)+'</small>';
 function vHome(){if(!ST)return'<div class="card"><button class="pr" data-a="stats">عرض الأرقام</button></div>';
