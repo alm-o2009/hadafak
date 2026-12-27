@@ -2023,6 +2023,12 @@ body{background:var(--bg)}
 .sj-nx{margin:12px 0 6px;padding:10px 12px;border-radius:12px;background:var(--bg)}.sj-nx small{display:block;color:var(--mu)}
 .alog>summary{cursor:pointer;font-weight:700}
 </style>
+<style id="v25-counter">
+#app .day-bar{order:-20;position:sticky;top:calc(60px + env(safe-area-inset-top,0px));z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;margin-bottom:8px;background:var(--bg)}
+#app .day-bar h1{margin:0;font-size:1.5rem}
+#app .dcount{min-width:170px;padding:8px 12px;border:1px solid #ffffff2e;border-radius:14px;background:#12332a;color:#fff;font:inherit;text-align:start;cursor:pointer}
+.dcount b{display:block;line-height:1.4}.dcount small{color:#e3bc6d}.dcount>i{display:block;height:5px;margin-top:4px;border-radius:5px;background:#ffffff33;overflow:hidden}.dcount>i>i{display:block;height:100%;background:#e3bc6d}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><defs><radialGradient id="hd-bg" cx=".30" cy=".22" r="1.1"><stop offset="0" stop-color="#2D6757"/><stop offset=".5" stop-color="#1A4338"/><stop offset="1" stop-color="#0D2822"/></radialGradient>
@@ -3566,7 +3572,9 @@ function viewDash(P){
  const t=today(),pre=t<D0,post=t>B2,w=weekInfo(),pp=planPct(),tt=totals(),dp=dayProg(),act=T.id||T.phase=='break';
  let h='<h1>'+AR[t.getDay()]+' '+fm(t)+'</h1>'+rcBanner();
  const onTrack=!(P&&P.over>0);
-const GL='<button class="card goal-line" data-x="goplan"><span><b>'+(pre?'تبدأ '+AR[D0.getDay()]+' '+fm(D0):post?'انتهى موعد الخطة':'باقي '+Math.max(0,Math.round((B2-today())/DAY))+' يوماً على هدفك')+'</b><small>'+(onTrack?'أنجزت '+pp+'%':'قد تتأخر، راجع خطتك')+'</small></span><i><i style="width:'+pp+'%"></i></i></button>';
+const left=Math.max(0,Math.round((B2-today())/DAY)),dw=left==1?'يوم واحد':left==2?'يومان':left+(left&&left<=10?' أيام':' يوماً');
+const GL='<div class="day-bar"><h1>'+AR[t.getDay()]+' '+fm(t)+'</h1><button class="dcount" data-x="goplan"><b>'+(pre?'تبدأ '+fm(D0):post?'انتهى الموعد':'باقي '+dw)+'</b><small>أنجزت '+pp+'%'+(onTrack?'':' · قد تتأخر')+'</small><i><i style="width:'+pp+'%"></i></i></button></div>';
+h=h.replace(/<h1>.*?<\/h1>/,()=>GL);
  const W=flWork(),s=dayState();
  if(pre)h+='<section class="card"><b>الخطة لم تبدأ بعد</b><p class="mu">تبدأ '+AR[D0.getDay()]+' '+fm(D0)+'. يمكنك مراجعة الجدول الكامل من تبويب «الخطة».</p></section>';
  else{
@@ -3590,13 +3598,12 @@ else h+='<section class="card cta tdy'+(fb&&!fin?' '+subjOf(fb):'')+(fin?' is-fi
    +(go?'<span class="tdy-btn"><span>'+lb+'</span><i aria-hidden="true">‹</i></span>':'')
    +(go?'</button>':'</div>')+'</section>';
  }
-h+=GL;
  if(act&&T.id&&IM[T.id])h+='<button class="card runcard '+(IM[T.id].s||'')+'" data-x="fxopen"><span class="rc-ic">'+subjSvg(NM[IM[T.id].s]||'')+'</span><span class="rc-tx"><b>'+esc(IM[T.id].t)+'</b><small>'+(T.st=='run'?'المؤقّت يعمل':'متوقّف مؤقتاً')+' · اضغط للمتابعة</small></span><b class="rc-t" id="rct">'+fT(cur())+'</b></button>';
  else if(T.phase=='break')h+='<button class="card runcard" data-x="fxopen"><span class="rc-ic">'+ic('cf')+'</span><span class="rc-tx"><b>استراحة</b><small>اضغط للمتابعة</small></span><b class="rc-t" id="rct">'+fT(Math.max(0,(T.expected||0)-cur()))+'</b></button>';
  h+=readyLessonsHTML();
  try{if(feat('goals')&&!onTrack)h+=goalsHTML(P)}catch(e){}
  try{const up=feat('upcoming')&&P&&P.days.filter(d=>d.d>t&&d.bl.some(b=>b.id||b.rv)).slice(0,3);if(up&&up.length)h+='<h2>الأيام القادمة</h2><div class="card upc">'+up.map(d=>'<div class="upr"><b>'+AR[d.d.getDay()]+' '+fm(d.d)+'</b><span>'+dur(d.h)+'</span></div>').join('')+'<button class="ghost" data-x="goplan">عرض الخطة كاملة</button></div>'}catch(e){}
-try{const pc=prCard();if(pc)h+='<details class="card more"'+(window.__mo||/prc nw/.test(pc)?' open':'')+' ontoggle="window.__mo=this.open"><summary>مؤقّت الصلاة والعبرة</summary>'+pc+'</details>'}catch(e){}
+try{h+=prCard()}catch(e){}
  return h}
 
 // ===== شاشة «جدولي اليوم»: كل مهام اليوم بالترتيب، الأنسب مميّز، وأي مهمة تضغطها تبدأ بها =====
