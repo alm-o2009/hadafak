@@ -139,6 +139,7 @@ async function inspectZip(buf){const all=(await unzip(buf)).filter(f=>!/(^|\/)(_
  if(html.length<1000||!/<\/html>/i.test(html))errs.push('ملف index.html ناقص.');
  const ad=files.find(x=>x.path=='admin.html');if(ad){const t=text('admin.html');let a,ae='';const r2=/<script\b([^>]*)>([\s\S]*?)<\/script>/gi;while((a=r2.exec(t)))if(!/src=/.test(a[1]))ae=ae||syntaxErr(a[2]);if(ae)errs.push('لوحة التحكم في الملف فيها خطأ برمجي: '+ae)}
  if(!/REMOTE-PANEL/.test(html))warn.push('هذه النسخة لا تحوي ربط اللوحة: ستتوقف الإعلانات والإحصاءات.');
+ const sv=(text('sw.js').match(/const VERSION\s*=\s*'[^']*?v([\d.]+)'/)||[])[1];if(sv!==verOf(html))warn.push('انتبه: رقم الإصدار في التطبيق ('+verOf(html)+') لا يطابق رقم sw.js ('+sv+').');
  return{files,errs,warn,ver:verOf(html),html}}
 async function deploy(){const st=await repoState(),files=PKG.files.slice(),sw=files.find(f=>f.path=='sw.js');
  // رقم ذاكرة جديد حتى تصل كل الملفات المتغيّرة لأجهزة الطلاب
