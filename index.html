@@ -2160,7 +2160,6 @@ function pruneBad(){try{Object.keys(localStorage).filter(k=>/^sp4_bad_\d+$/.test
 pruneBad();
 const dur=h=>TM.dur(h);
 // مدة حصة المادة كما هي محفوظة فعلاً: للخطة المخصّصة من إعداد المادة نفسها (أو متوسط عناصرها في نمط الصفحات)، وللخطة الأصلية من C
-function lessonH(s,L){if(!CUSTOM)return C[s];const x=S.pl&&S.pl.subjects.find(z=>z.id==s);if(x&&x.mode!='p')return x.h;const t=L.reduce((a,i)=>a+i.h,0);return L.length?t/L.length:0}
 function load(){let s=null,raw=ldr('sp4');
  if(raw){try{s=JSON.parse(raw)}catch(e){LOAD_WARN=keepRaw(raw)?'اكتُشفت بيانات محلية تالفة؛ حُفظ النص الأصلي قبل فتح نسخة آمنة.':'اكتُشفت بيانات محلية تالفة؛ تعذّر حفظ نسخة إضافية، لذلك لم يُستبدل النص الأصلي.'}}
  if(!s){s=fresh();const o=ld('sp3',null);if(o&&typeof o=='object'){['done','pz','log','rev','chg'].forEach(k=>{if(o[k])s[k]=o[k]});['s','f','a','t','rm','rp','re'].forEach(k=>{if(o.cfg&&typeof o.cfg[k]=='number')s.cfg[k]=o.cfg[k]});s.migrated=1}}
@@ -2242,31 +2241,6 @@ const split=(a,b,total=12)=>{const d=need(a)-need(b),base=d>1?8:d<-1?4:6,first=M
 function note(t){S.chg.push({at:Date.now(),t})}
 function cpairs(wi){const ids=Object.keys(NM),n=ids.length;if(!n)return null;if(n==1)return[[ids[0],ids[0]],[ids[0],ids[0]]];const g=k=>ids[((k%n)+n)%n];return[[g(2*wi),g(2*wi+1)],[g(2*wi+2),g(2*wi+3)]]}
 function sessions(ws,hs){const Hs=hs==null?C.s:hs,wi=Math.max(0,Math.floor(TM.dayDiff(D0,ws)/7)),n=CUSTOM?Math.max(0,Math.min(7,+(S.pl&&S.pl.rvDays)||0)):(RVON?2:0),mins=CUSTOM?Math.max(15,+(S.pl&&S.pl.rvMins)||180):180;if(!RVON||!n)return[];const avail=Array.from({length:7},(_,i)=>i).filter(i=>{const wd=(6+i)%7,H=wd<5?Hs:wd==5?C.f:C.a;return H>=mins/60});if(!avail.length)return[];return Array.from({length:n},(_,ix)=>{const PP=CUSTOM?cpairs(wi+ix):PAIRS[(wi+ix)%3];if(!PP)return null;const pr=PP[ix%2],units=Math.max(2,Math.round(mins/15)),sp=split(pr[0],pr[1],units),off=avail[Math.min(avail.length-1,Math.floor((ix+.5)*avail.length/n))];return{q:ix+1,d:D(ws.getFullYear(),ws.getMonth(),ws.getDate()+off),k:ws.getTime()+'_'+(ix+1),mins:units*15,subs:pr[0]===pr[1]?[{s:pr[0],u:units}]:pr.map((s,j)=>({s,u:sp[j]}))}}).filter((x,i,a)=>x&&a.findIndex(y=>y&&y.d.getTime()==x.d.getTime())==i)}
-function planOld(st,cs,lim,progressBefore){
- const I=ITEMS.filter(i=>!S.done[i.id]).map(i=>Object.assign({},i,{rem:remainingOf(i.id,progressBefore),r:S.pz[i.id]?new Date(Math.max(i.r,S.pz[i.id])):i.r})).filter(i=>i.rem>1e-6);
- const days=[],fin={},SB={},tot0=I.reduce((s,i)=>s+i.rem,0),Hs=cs==null?C.s:cs;let d=st,over=0,cont=null,rvh=0;
- for(const s in NM)SB[s]={c:0,t:0,k:0};
- for(let n=0;n<(lim||320)&&I.some(i=>i.rem>1e-6);n++,d=nx(d)){
-  const w=d.getDay(),H=w<5?Hs:w==5?C.f:C.a,bl=[];let t=(w<5?C.t:9)*60,run=0,left=H,lh=0;
-   if(d<=B2){const ws=D(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+1)%7)),ss=sessions(ws).find(x=>x.d.getTime()==d.getTime());
-    if(ss){ss.subs.forEach(x=>{bl.push({rv:1,s:x.s,u:x.u,a:t,e:t+x.u*15,k:ss.k});t+=x.u*15});left-=ss.mins/60;run+=ss.mins/60;rvh+=ss.mins/60}}
-  const rel=()=>{const av={};I.forEach(i=>{if(i.rem>1e-6&&i.r<=d)(av[i.s]=av[i.s]||[]).push(i)});return av};
-  let av=rel(),W=0;const wt={};
-  for(const s in av){wt[s]=av[s].reduce((x,i)=>x+i.rem*(i.b?1:3),0);W+=wt[s]}
-  if(W)for(const s in wt)SB[s].c+=Math.max(left,0)*wt[s]/W;
-  while(left>1e-6){
-   av=rel();let it=cont&&cont.rem>1e-6&&cont.r<=d?cont:null;
-   if(!it){const ks=Object.keys(av);if(!ks.length)break;const s=ks.sort((a,b)=>SB[b].c-SB[a].c)[0],L=av[s],bk=L.filter(i=>i.b),nw=L.filter(i=>!i.b).sort((a,b)=>a.r-b.r);
-    it=bk.length&&(SB[s].k<.25*SB[s].t||!nw.length)?bk[0]:(nw[0]||bk[0])}
-   const q=Math.min(it.rem,left,2.5-run);
-   if(run>=2.5-1e-6||(run>0&&q<.75&&q<it.rem-1e-6&&q<left-1e-6)){bl.push({br:1,a:t});t+=30;run=0}
-   const p=Math.min(it.rem,left,2.5-run),last=p>=it.rem-1e-6,k=(it.k=(it.k||0)+1);
-   bl.push({a:t,e:t+p*60,id:it.id,s:it.s,t:it.t,p,last,part:!(k==1&&last)?' (\u062c\u0632\u0621 '+k+')':'',late:!it.b&&TM.dayDiff(it.r,d)>=3});
-   it.rem-=p;left-=p;run+=p;t+=p*60;lh+=p;SB[it.s].c-=p;SB[it.s].t+=p;if(it.b)SB[it.s].k+=p;fin[it.s]=d;cont=it}
-  if(d>B2)over+=lh;
-  days.push({d,w,bl,h:H-left,warn:t>22.5*60});
- }
- return{days,fin,tot0,over,rvh}}
 /* ======================= v13: جدولة جديدة — كل حصة كاملة في يوم واحد ومصدر واحد للأرقام =======================
    المشكلة القديمة: الخطة كانت تقسّم الحصة على يومين (جزء 1 / جزء 2) وتحمل «رصيد توازن» خفيًا من يوم إلى يوم، بينما صفحة «الأسبوع»
    كانت تعيد حساب كل صباح من الصفر وتتجاهل أجزاء الحصص، فكانت ساعات الأسبوع تظهر نحو 40 والخطة 55 وتختلف الحصص نفسها.
@@ -2397,7 +2371,7 @@ function planNew(st,cs,lim,progressBefore,hold){const I=pendingItems(progressBef
  let r=C1.get(key);
  if(!r){const m=strategy(I,st,hs);r=lru(C1,key,simulate(I,st,hs,lim||m.span,hold,m.m),lim===1?600:4)}
  return planCopy(r)}
-function plan(st,cs,lim,progressBefore,hold){return st<NEWFROM?planOld(st,cs,lim,progressBefore):planNew(st,cs,lim,progressBefore,hold)}
+function plan(st,cs,lim,progressBefore,hold){return planNew(st,cs,lim,progressBefore,hold)}
 // الخطة الرسمية لكل الصفحات: اليوم الأول = جدول اليوم المثبّت صباحًا، وما بعده يُحسب من المتبقي
 const holdSet=()=>{const t0=today().getTime();return DP&&DP.k==t0&&DP.vis&&st0().getTime()==t0?new Set(DP.vis):null};
 const mainPlan=()=>plan(st0(),null,0,undefined,holdSet());
@@ -2437,30 +2411,12 @@ function setDone(id,v){if(!IM[id])return;dpEnsure();const at=Date.now();
  S.mt[id]=at;save();syncAlarmsSoon();const cel=dayCheck(true);render();
  if(cel)celShow();else toast(v?'تم إكمال المهمة: '+IM[id].t:'أُعيدت إلى المهام الحالية: '+IM[id].t,id,!v)}
 function postpone(id){if(!IM[id]||S.done[id])return;if(T.id==id)tend(1);S.pz[id]=nx(today()).getTime();S.mt[id]=Date.now();note('تأجيل: '+IM[id].t);save();syncAlarmsSoon();dayCheck(false);render()}
-function validate(o){if(!o||typeof o!='object'||Array.isArray(o))return'\u0627\u0644\u0645\u0644\u0641 \u0644\u064a\u0633 \u0646\u0633\u062e\u0629 \u0627\u062d\u062a\u064a\u0627\u0637\u064a\u0629 \u0635\u0627\u0644\u062d\u0629.';
- if(!o.done||typeof o.done!='object'||Array.isArray(o.done))return'\u0628\u0646\u064a\u0629 \u062d\u0642\u0644 \u0627\u0644\u0625\u0646\u062c\u0627\u0632 \u063a\u064a\u0631 \u0635\u062d\u064a\u062d\u0629.';
- if(!Array.isArray(o.log))return'\u0628\u0646\u064a\u0629 \u0633\u062c\u0644 \u0627\u0644\u062c\u0644\u0633\u0627\u062a \u063a\u064a\u0631 \u0635\u062d\u064a\u062d\u0629.';
- if(o.log.some(l=>!isRec(l)||typeof l.id!='string'||typeof l.h!='number'||!Number.isFinite(l.h)||l.h<0||typeof l.at!='number'||!Number.isFinite(l.at)||l.at<=0))return'\u0633\u062c\u0644 \u0627\u0644\u062c\u0644\u0633\u0627\u062a \u064a\u062d\u062a\u0648\u064a \u0628\u064a\u0627\u0646\u0627\u062a \u062a\u0627\u0644\u0641\u0629.';
- if(o.cfg&&!isRec(o.cfg))return'\u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a \u062a\u0627\u0644\u0641\u0629.';return''}
-function applyData(o){const n=Object.assign(fresh(),o);n.ev=Array.isArray(o.ev)?o.ev.slice():[];n.dm=cleanDm(o.dm);n.done={};for(const k in o.done)if(IM[k]&&o.done[k]>0)n.done[k]=o.done[k];
- const seen={};n.log=cleanLog(o.log).filter(l=>{if(l.sid){if(seen[l.sid])return false;seen[l.sid]=1}return true});
- n.pz=isRec(o.pz)?o.pz:{};n.rev=cleanRev(o.rev);n.chg=cleanChg(o.chg);n.base=null;n.pl=cleanPl(o.pl);n.plT=+o.plT>0?+o.plT:0;n.mt=isRec(o.mt)?o.mt:{};n.tm=isRec(o.tm)?o.tm:null;n.cfg={};
- for(const k in DEF){const v=o.cfg&&o.cfg[k];if(typeof v=='number'&&v>=RNG[k][0]&&v<=RNG[k][1]&&(o.v>=4||!'mpge'.includes(k)))n.cfg[k]=v}
- S=n;C=Object.assign({},DEF,S.cfg);S.cfg=C;rebuild();evFix(S);save()}
- const dump=()=>JSON.stringify(Object.assign({},S,{me:undefined,app:'moratteb',transferVersion:1,exportedAt:Date.now(),transfer:{version:1,prayer:ld('pr1',null),ui:ld('ui1',null),theme:ldr('th1'),alarmSound:(ld('al4',{snd:'default'})||{}).snd||'default'}}));
- async function exportText(){const t=$('bk'),sd=document.querySelector('[data-sec=transfer]');if(!t)return;if(sd){sd.open=true;SO.transfer=true}
-  t.value=dump();BKT=t.value;let copied=false;
-  try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(t.value);copied=true}}catch(e){}
-  msg=copied?'نُسخت بياناتك كاملة. ألصقها في قسم «نقل بياناتي» على جهازك الجديد.':'ظهر رمز النقل في المربع. انسخه كاملاً ثم ألصقه على الجهاز الجديد.';
-  if(!copied){try{t.focus();t.select()}catch(e){}}
-  const status=$('msg');if(status){status.textContent=msg;status.style.display='block'}}
+  
 
 
 
 
 
-
-const MSG=['خطوة صغيرة اليوم تقرّبك من الهدف.','ما أنجزته حتى الآن حقيقي، فابنِ عليه.','يوم غير مكتمل لا يفسد الخطة، فقط أكمل غداً.','ركّز على الحصة التي أمامك الآن.','الراحة جزء من الخطة، فلا تهملها.','التقدم البطيء المستمر يصل.'];
 function streak(){let n=0,d=today();const has=d=>S.log.some(l=>sameDay(l.at,d))||Object.values(S.done).some(t=>sameDay(t,d));if(!has(d))d=D(d.getFullYear(),d.getMonth(),d.getDate()-1);while(has(d)){n++;d=D(d.getFullYear(),d.getMonth(),d.getDate()-1)}return n}
 function blkHTML(b,chk){
  if(b.br)return'<div class="br">\u0627\u0633\u062a\u0631\u0627\u062d\u0629 30 \u062f\u0642\u064a\u0642\u0629 \u00b7 '+hmn(b.a)+'</div>';
@@ -2635,8 +2591,8 @@ function wkAfter(){if(TAB==2&&WKSC){WKSC=0;const el=$('wvl');if(el&&el.getBoundi
 let UI=ld('ui1',{});if(!UI||typeof UI!='object'||Array.isArray(UI))UI={};
 function uiApply(){const r=document.documentElement;[['fs','data-fs'],['rm','data-rm']].forEach(([k,a])=>{if(+UI[k])r.setAttribute(a,String(+UI[k]));else r.removeAttribute(a)});TM.setHour12(+UI.tf||12)}
 uiApply();
-let BKT='';   // نص خانة النسخ الاحتياطي: يبقى عند إعادة رسم الصفحة (مثلًا حين تعود إلى التطبيق)
-document.addEventListener('input',e=>{const t=e.target;if(t&&t.id=='bk')BKT=t.value;else if(t&&t.id=='ct'){const p=$('tprev');if(p){const v=parseFloat(t.value);p.textContent=isFinite(v)&&v>=RNG.t[0]&&v<=RNG.t[1]?'= '+tPrev(v):''}}});
+   // نص خانة النسخ الاحتياطي: يبقى عند إعادة رسم الصفحة (مثلًا حين تعود إلى التطبيق)
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.id=='ct'){const p=$('tprev');if(p){const v=parseFloat(t.value);p.textContent=isFinite(v)&&v>=RNG.t[0]&&v<=RNG.t[1]?'= '+tPrev(v):''}}});
 // قبل كل إعادة رسم: يُحفظ النص الجاري كتابته (هدف/تقييم)، ثم يُعاد التركيز ومكان المؤشر وما كُتب في الحقول التي لم تُثبَّت بعد (تنبيهات الخلفية والعودة للتطبيق تعيد رسم الصفحة)
 function keepFocus(fn){try{txtFlush()}catch(e){}const a=document.activeElement,ok=a&&a.id&&$('app')&&$('app').contains(a),id=ok?a.id:'',txt=ok&&/^(text|number|date|search|)$/.test(a.type||'')||ok&&a.tagName=='TEXTAREA',val=txt?a.value:null,sel=ok?[a.selectionStart,a.selectionEnd]:null;fn();
  if(id){const n=$(id);if(n&&n!==document.activeElement){try{n.focus({preventScroll:true})}catch(e){}}
@@ -2647,19 +2603,12 @@ const tPrev=v=>TM.clock(Math.round((+v||0)*60));
 const sFld=(k,l,hint,step)=>'<label for="c'+k+'">'+l+(hint?'<br><small class="mu">'+hint+'</small>':'')+'</label><input type="number" inputmode="decimal" step="'+(step||.25)+'" min="'+RNG[k][0]+'" max="'+RNG[k][1]+'" id="c'+k+'" data-k="'+k+'" value="'+C[k]+'">';
 /* ===== إعدادات مرتّبة في أقسام + نقل بيانات نصي + عن التطبيق ===== */
 const LOGO='<svg viewBox="0 0 512 512" aria-hidden="true" focusable="false"><rect width="512" height="512" rx="116" fill="#F3EBDD"/><rect x="3" y="3" width="506" height="506" rx="113" fill="none" stroke="#183D34" stroke-opacity=".2" stroke-width="6"/><g transform="translate(93.228 66.560) scale(0.53514)"><path d="M304.03 0.15C316.37 24.77 334.77 43.28 359.23 55.70C334.77 68.11 316.37 86.63 304.03 111.24C291.69 86.63 273.29 68.11 248.83 55.70C273.29 43.28 291.69 24.77 304.03 0.15Z" fill="#D99F52"/><path d="M265.00 112.48L304.07 137.17L343.64 112.28C350.91 107.70 377.70 111.21 384.41 115.71L478.14 178.66C479.14 179.33 478.63 181.06 479.26 182.08C479.75 182.88 481.45 182.90 481.45 183.84L481.52 266.20L329.81 167.96C329.07 167.48 328.00 168.72 327.19 168.36C312.42 161.74 297.76 161.04 282.80 167.54C281.45 168.12 279.67 167.30 278.44 168.10L128.13 265.70L128.06 184.13C128.06 182.62 130.04 181.85 130.91 180.62C131.76 179.41 131.70 177.50 132.93 176.67L223.26 115.80C229.80 111.39 257.94 108.01 265.00 112.48Z" fill="#194134"/><path d="M322.86 185.12L478.73 284.82C480.38 285.88 481.60 288.00 481.60 289.96L481.55 379.86C481.55 380.78 472.05 374.88 471.30 374.38C464.65 369.94 458.10 365.33 451.47 360.85C431.85 347.58 412.38 334.08 392.65 320.97C357.41 297.54 322.01 274.04 285.43 252.74C273.04 245.52 260.72 238.17 248.09 231.36C242.57 228.39 236.42 226.21 231.12 222.86C230.84 222.69 228.78 220.82 229.58 220.32L288.67 183.47C294.02 180.14 317.73 181.83 322.86 185.12Z" fill="url(#hdxg2)"/><path d="M110.30 195.63L110.30 276.36L23.90 336.56C23.64 336.74 21.45 340.80 20.32 341.82C20.22 341.91 17.14 344.34 17.14 343.05L16.94 264.83C16.91 255.99 35.69 226.55 43.34 222.24L100.58 189.95C104.92 187.50 110.30 190.64 110.30 195.63Z" fill="#8A967D"/><path d="M507.62 191.18L565.81 225.48C572.30 229.30 590.50 259.54 590.50 266.97L590.48 344.91C590.48 346.13 587.30 343.66 587.17 343.55C585.68 342.25 583.50 338.28 582.77 337.75L499.09 277.04L499.07 196.07C499.07 191.68 503.84 188.96 507.62 191.18Z" fill="#C17843"/><path d="M217.64 233.67L287.02 272.86C287.44 273.10 286.95 273.83 286.86 274.31C286.56 276.01 268.37 286.30 265.55 288.02C250.78 297.07 236.09 306.29 221.47 315.58C177.03 343.82 132.74 372.32 88.60 401.02C67.32 414.87 44.43 427.99 25.72 445.29C19.54 451.01 14.16 457.17 9.13 463.92C8.09 465.33 0.85 477.26 0.85 474.11L0.92 400.42C0.93 385.73 22.88 359.68 34.27 350.24C72.80 318.29 118.29 292.55 160.46 265.65C168.62 260.45 210.84 229.83 217.64 233.67Z" fill="#B56837"/><path d="M308.21 285.50L481.22 400.81C484.74 403.16 488.70 420.56 484.46 423.43L435.01 456.89C434.24 457.41 433.23 455.70 432.36 456.03C431.74 456.27 431.20 457.41 430.65 457.04L312.23 377.54C310.60 376.44 299.29 375.40 297.55 376.54L129.70 486.34L129.71 398.62C129.71 397.43 131.44 396.92 131.99 395.86C132.54 394.82 132.08 393.13 133.07 392.49L302.35 284.45C304.02 283.39 306.56 284.40 308.21 285.50Z" fill="url(#hdxg6)"/><path d="M592.03 462.03L513.72 514.98L445.42 467.87L502.11 420.90L577.64 365.92C578.15 365.56 580.51 361.48 581.75 360.40C610.05 379.47 615.13 429.11 596.00 455.87C595.19 457.00 592.55 461.67 592.03 462.03Z" fill="url(#hdxg7)"/><path d="M112.35 407.09L112.32 493.10C112.32 498.73 97.75 505.89 93.58 508.60C74.19 521.22 53.33 533.12 35.74 548.21C26.59 556.06 18.33 564.83 11.55 574.82C9.30 578.13 7.16 581.54 5.19 585.02C4.92 585.49 0.92 591.01 0.92 590.13L0.93 512.98C0.93 511.24 4.05 504.79 4.85 502.32C15.35 469.88 42.71 450.89 70.03 433.22C79.28 427.24 88.58 421.29 97.71 415.14C101.10 412.86 106.25 407.84 110.33 407.18C111.00 407.07 112.35 406.42 112.35 407.09Z" fill="url(#hdxg9)"/><path d="M214.71 453.42L214.70 557.10C214.70 558.33 212.84 558.78 212.31 559.88C211.52 561.53 211.74 563.93 210.23 564.96L138.35 613.88C135.20 616.03 130.92 613.77 130.92 609.96L130.88 511.42C130.87 510.22 132.64 509.72 133.14 508.63C133.66 507.52 132.95 505.72 133.98 505.06L214.71 453.42Z" fill="url(#hdxg10)"/><path d="M392.50 453.06L580.96 582.97C581.51 583.34 580.66 584.30 580.80 584.95C581.15 586.69 606.23 614.28 606.23 629.93L606.22 707.84L397.40 565.68C397.07 565.46 394.73 559.85 394.32 558.86C393.99 558.06 392.48 557.86 392.48 556.99L392.50 453.06Z" fill="#183F32"/><path d="M606.24 472.29L606.21 589.91C606.21 590.65 600.75 584.43 600.32 583.83C598.67 581.53 592.68 571.91 591.61 571.12L528.76 524.67L606.24 472.29Z" fill="#E0AC60"/><path d="M112.77 518.16L112.64 622.59C112.64 623.12 107.45 633.84 106.99 634.15L0.85 705.72L0.97 630.00C0.97 627.58 4.23 620.46 5.22 617.38C15.85 584.18 41.36 563.32 69.33 544.78C78.79 538.51 88.33 532.38 97.80 526.14C101.72 523.56 105.97 519.70 110.42 518.13C110.75 518.01 112.77 517.59 112.77 518.16Z" fill="url(#hdxg13)"/><path d="M276.24 539.18L331.17 539.17C332.09 539.17 338.27 546.45 339.43 547.56C339.53 547.65 343.72 552.05 342.22 552.04L264.92 551.93C263.48 551.93 267.73 547.35 267.87 547.22C269.13 546.03 274.98 539.18 276.24 539.18Z" fill="url(#hdxg14)"/><path d="M375.31 583.51L232.05 583.47C231.01 583.47 237.26 576.59 237.74 576.13C240.16 573.79 248.30 563.70 251.44 563.70L356.21 563.62C356.85 563.62 356.72 564.81 357.13 565.29C360.21 568.98 365.49 572.41 369.13 575.79C369.68 576.30 376.41 583.51 375.31 583.51Z" fill="#184034"/><path d="M420.60 626.31L187.13 626.30C186.57 626.30 187.12 625.17 187.26 624.63C188.03 621.64 194.22 617.76 196.44 615.67C199.51 612.79 213.48 598.35 216.53 598.34L391.42 598.34C393.22 598.34 409.02 613.39 411.57 615.79C413.66 617.77 419.98 622.03 420.58 624.86C420.68 625.33 421.09 626.31 420.60 626.31Z" fill="#184134"/><path d="M444.73 647.23L490.63 690.57L116.75 690.56L162.54 647.30C163.18 646.70 164.38 647.67 165.17 647.30C166.51 646.69 172.02 643.62 172.73 643.62L435.53 643.60C437.04 643.60 437.91 645.56 439.33 646.10C441.05 646.74 443.39 645.97 444.73 647.23Z" fill="#194134"/><path d="M498.50 296.13L575.89 351.57C577.18 352.49 580.42 357.64 581.91 359.55C581.39 360.73 579.85 366.38 579.03 366.95L504.55 418.56C501.96 420.36 498.50 409.66 498.50 408.97L498.50 296.13Z" fill="url(#hdxg8)"/></g></svg>';
-const APPVER='29';const ARCHOK='<svg class="arch-ok" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="38" fill="none" stroke="#F3EBDD" stroke-width="6"/><circle cx="48" cy="48" r="38" fill="none" stroke="#17382F" stroke-width="1.6" stroke-dasharray="3.6 3.2" stroke-linecap="round" opacity=".45"/><circle cx="48" cy="48" r="25.5" fill="none" stroke="#DDBD76" stroke-width="6"/><circle cx="48" cy="48" r="14" fill="#B86F50"/><path d="M41.6 48.6l4.8 4.8 8.6-10.4" stroke="#F3EBDD" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>';
+const APPVER='30';const ARCHOK='<svg class="arch-ok" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="38" fill="none" stroke="#F3EBDD" stroke-width="6"/><circle cx="48" cy="48" r="38" fill="none" stroke="#17382F" stroke-width="1.6" stroke-dasharray="3.6 3.2" stroke-linecap="round" opacity=".45"/><circle cx="48" cy="48" r="25.5" fill="none" stroke="#DDBD76" stroke-width="6"/><circle cx="48" cy="48" r="14" fill="#B86F50"/><path d="M41.6 48.6l4.8 4.8 8.6-10.4" stroke="#F3EBDD" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>';
 let SO={};
 const flat=h=>h.replace(/^<div class="card"><b>[^<]*<\/b>(<br>)?/,'<div class="card">');
 function secHTML(k,icn,title,desc,body){return'<details class="card sec" data-sec="'+k+'"'+(SO[k]?' open':'')+'><summary><span class="sic">'+ic(icn)+'</span><span class="stt"><b>'+title+'</b><small>'+desc+'</small></span></summary><div class="sbody">'+body+'</div></details>'}
 document.addEventListener('toggle',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.sec)SO[t.dataset.sec]=t.open},true);
 // نقل البيانات يتم بالنص، والحفظ اليومي يبقى تلقائياً على الجهاز أو في حساب Google.
-function transferCard(){return'<div class="card transfer-card"><b>بياناتك تُحفظ تلقائياً</b><p class="mu">لا تحتاج لتنزيل نسخة. انقل كل خطتك وإنجازاتك وسجل المراجعات إلى جهاز آخر، ثم ادمجها دون حذف بيانات الجهاز الجديد.</p>'
-  +'<div id="msg" class="msg" role="status" aria-live="polite" style="'+(msg?'':'display:none')+'"><small>'+esc(msg)+'</small></div>'
-  +'<button class="pr" data-act="exp" style="margin-top:8px">نسخ بياناتي للنقل</button>'
-  +'<label for="bk" class="transfer-label">على الجهاز الجديد، ألصق رمز النقل هنا</label><textarea id="bk" rows="6" placeholder="ألصق البيانات التي نسختها من جهازك السابق" aria-label="بيانات الجدول المنقولة">'+esc(BKT)+'</textarea>'
-  +'<button class="go" data-act="mrg" style="margin-top:8px">دمج البيانات المنقولة</button>'
-  +'<small class="mu transfer-foot">يشمل النقل المواد والمهام والخطة والإنجازات والمراجعات والسجل والإعدادات. الدمج يحتفظ بالأحدث لكل عنصر ويجمع السجلات، ولا يستبدل جدولك الحالي. تُنقل تفضيلات الصلاة والعرض فقط إذا لم تضبطها على هذا الجهاز؛ إذن الإشعارات يحتاج تفعيله على كل جهاز.</small>'
-  +'<small class="mu transfer-sync">'+esc(synText())+'</small></div>'}
 function aboutBody(){return'<div class="abt"><span class="lg">'+LOGO+'</span><div><b>هدفك</b><small>الإصدار '+APPVER+'</small></div></div>'
  +'<div class="crl">المطوّر: <b>أسعد المغربي</b><br><a href="https://www.instagram.com/alm_o2009/" target="_blank" rel="noopener noreferrer">صفحتي على Instagram</a><br>© 2026 جميع الحقوق محفوظة</div>'}
 function viewSetBase(){
@@ -2832,26 +2781,6 @@ function pastDaysHTML(){const t0=today().getTime(),rows=[];
  for(let d=new Date(PSTART);d.getTime()<t0;d=D(d.getFullYear(),d.getMonth(),d.getDate()+1)){const k=d.getTime(),ids=Object.keys(S.done).filter(id=>sameDay(S.done[id],d)).sort((a,b)=>S.done[a]-S.done[b]),ok=S.dm&&S.dm[k]>0;
   rows.push('<div class="row" style="margin-top:12px"><b>'+AR[d.getDay()]+' '+fm(d)+'</b><small>'+(ok?ic('cc')+'يوم منجز':'لم يُسجَّل كمنجز')+' · '+ids.length+' حصة</small></div>'+ids.map(id=>{const it=snapOf(id),e=S.ev.find(x=>x.id==id&&x.k=='d'&&x.at==S.done[id]);return'<div class="lr2 '+it.s+'"><span>'+esc(it.t)+'<br><small>'+when(S.done[id])+(e&&e.e?' · مبكرًا':'')+(e&&e.bf?' · بأثر رجعي':'')+'</small></span></div>'}).join(''))}
  return rows.length?'<details class="card"><summary>الأيام السابقة منذ بداية الخطة ('+fm(PSTART)+')</summary>'+rows.reverse().join('')+'</details>':''}
-function importMerge(txt){let o;try{o=JSON.parse(txt)}catch(e){msg='النص ليس JSON صالحاً. لم يتغير شيء في بياناتك.';return render()}
- const er=validate(o);if(er){msg=er+' لم يتغير شيء في بياناتك.';return render()}
-  const extras=o.transfer&&isRec(o.transfer)?o.transfer:null;
-  delete o.me;const R=Object.assign(fresh(),o);R.ev=Array.isArray(o.ev)?o.ev.slice():[];R.done={};for(const k in o.done)if(IM[k]&&o.done[k]>0)R.done[k]=o.done[k];
- R.log=cleanLog(o.log);R.pz=isRec(o.pz)?o.pz:{};R.mt=isRec(o.mt)?o.mt:{};R.rev=cleanRev(o.rev);R.del=cleanDel(o.del);R.chg=cleanChg(o.chg);R.dm=cleanDm(o.dm);R.tm=isRec(o.tm)?o.tm:null;R.cfgT=+o.cfgT||0;R.cfg={};
- for(const k in DEF){const v=o.cfg&&o.cfg[k];if(typeof v=='number'&&v>=RNG[k][0]&&v<=RNG[k][1]&&(o.v>=4||!'mpge'.includes(k)))R.cfg[k]=v}
- if(!confirm('سيُدمج محتوى هذه النسخة مع بياناتك الحالية دون حذف أي شيء: لكل حصة يُحتفظ بآخر تغيير، وتُجمع الجلسات وسجل الأحداث. تُحفظ نسخة من بياناتك الحالية قبل الدمج. هل تريد المتابعة؟'))return;
-  sv('sp4_prev',S);const before=Object.keys(S.done).length;adopt(mergeState(S,R));transferExtrasApply(extras);BKT='';
- msg='تم الدمج: صار لديك '+Object.keys(S.done).length+' حصة منجزة (كان '+before+') و'+S.log.length+' جلسة وسجل '+S.ev.length+' حدثًا.';render()}
-function transferExtrasApply(x){if(!isRec(x)||x.version!==1)return;let changed=false;
- if(!ldr('pr1')&&isRec(x.prayer)){const p=x.prayer;
-  PR.on=p.on===0?0:1;PR.n=p.n===0?0:1;PR.rf=p.rf===0?0:1;PR.m=PRY.METHODS[p.m]?p.m:'mwl';PR.as=p.as==2?2:1;
-  PR.pre=[0,5,10,15,20,30].includes(+p.pre)?+p.pre:0;PR.rot=[8,12,20,30,60].includes(+p.rot)?+p.rot:20;
-  if(p.adj&&typeof p.adj=='object')PRK.forEach(k=>{const v=+p.adj[k];PR.adj[k]=Number.isFinite(v)?Math.max(-60,Math.min(60,Math.round(v))):0});
-  if(p.loc&&typeof p.loc=='object'){const lat=+p.loc.lat,lng=+p.loc.lng;if(Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=66&&Math.abs(lng)<=180)PR.loc={lat,lng,name:String(p.loc.name||'موقع مخصّص').slice(0,40)}}
-  prSave();PRCACHE={};PRSEEN=null;changed=true}
- if(!ldr('ui1')&&isRec(x.ui)){UI.fs=[0,1,2].includes(+x.ui.fs)?+x.ui.fs:0;UI.rm=+x.ui.rm?1:0;UI.hp=x.ui.hp===0?0:1;UI.tf=[12,24].includes(+x.ui.tf)?+x.ui.tf:0;sv('ui1',UI);uiApply();changed=true}
- if(ldr('th1')==null&&['light','dark'].includes(x.theme)){try{localStorage.setItem('th1',x.theme)}catch(e){}thApply(x.theme);changed=true}
- if(!ldr('al4')){AL.cfg={on:false,snd:x.alarmSound=='none'?'none':'default'};sv('al4',AL.cfg);changed=true}
- if(changed)syncAlarmsSoon()}
 // ======================= timer (timestamp based) =======================
 function tmSet(){T.ts=Date.now();const extra={phase:T.phase||'study',expected:+T.expected||0,next:T.next||null,breakMs:+T.breakMs||0};
  S.tm=(T.id||T.phase=='break')?Object.assign({id:T.id||null,st:T.st,s:T.s,acc:T.acc||0,sid:T.sid,rep:!!T.rep,ts:T.ts},extra):{id:null,ts:T.ts};sv('tm4',T);save()}
@@ -2883,7 +2812,6 @@ const withTO=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(Object.
 // ---- sync state / texts ----
 function syncState(){if(CL.st!='in')return'off';if(CL.sdk||navigator.onLine===false)return'offline';if(CL.syncing)return'sync';if(CL.err)return'err';if(isDirty()||!CL.last)return'pend';return'ok'}
 const SYL={offline:['غير متصل','تعديلاتك محفوظة على جهازك وستُرفع تلقائياً عند عودة الإنترنت.'],sync:['جارٍ المزامنة…','نرفع تعديلاتك ونجلب آخر تحديثات حسابك.'],pend:['بانتظار المزامنة','تعديلات محفوظة على جهازك وستُرفع بعد لحظات.'],err:['تعذّرت المزامنة','بياناتك محفوظة على جهازك، وسنعيد المحاولة تلقائياً.'],ok:['متزامن','كل تعديلاتك محفوظة في حسابك.']};
-function synText(){if(CL.st!='in')return'محفوظ على هذا الجهاز فقط (لا مزامنة بين الأجهزة)';const s=syncState(),m=CL.user&&(CL.user.email||CL.user.uid)||'';return s=='ok'?'محفوظ على الجهاز ومتزامن مع حسابك ('+m+')':SYL[s][0]+' — '+SYL[s][1]}
 function statRender(){const el=$('sy');if(!el)return;const s=syncState(),vis=CL.st=='in'&&(s=='offline'||s=='err'||((s=='sync'||s=='pend')&&CL.slow)||(s=='ok'&&Date.now()-CL.okT<2500));
  el.className='syp '+(vis?'on ':'')+(s=='ok'?'ok':s=='err'?'err':s=='offline'?'off':'run');el.innerHTML='<i></i>'+(s=='ok'?'تمت المزامنة':SYL[s]?SYL[s][0]:'');CL.shown=vis}
 function authMsg(e){const c=(e&&e.code)||'',M={'auth/popup-closed-by-user':'أُغلقت نافذة تسجيل الدخول قبل إكمالها. حاول مرة أخرى.','auth/cancelled-popup-request':'أُلغي طلب تسجيل الدخول. حاول مرة أخرى.','auth/popup-blocked':'حُجبت نافذة تسجيل الدخول. اسمح بالنوافذ المنبثقة ثم حاول مجدداً.','auth/network-request-failed':'تعذّر الاتصال بالإنترنت. تحقق من الاتصال ثم حاول مجدداً.','auth/unauthorized-domain':'نطاق هذا الموقع غير مصرّح له بتسجيل الدخول. أضِفه في Firebase ‏← Authentication ‏← Settings ‏← Authorized domains.','auth/operation-not-allowed':'تسجيل الدخول عبر Google غير مفعّل في مشروع Firebase. فعّله من Authentication ‏← Sign-in method.','auth/user-disabled':'هذا الحساب معطّل.','auth/too-many-requests':'محاولات كثيرة. انتظر قليلاً ثم حاول مجدداً.','auth/web-storage-unsupported':'المتصفح يمنع التخزين اللازم لتسجيل الدخول. فعّل ملفات تعريف الارتباط والتخزين أو جرّب متصفحاً آخر.','auth/invalid-api-key':'مفتاح Firebase غير صالح في firebase-config.js.','auth/internal-error':'حدث خطأ داخلي في خدمة تسجيل الدخول. حاول مجدداً.'};
@@ -2894,7 +2822,7 @@ const hasProg=o=>isRec(o)&&(Object.keys(isRec(o.done)?o.done:{}).length>0||(Arra
 const STASHK=['sp4','tm4','sp4_prev','bk_at','bkn','bfx'];
 function stashCurrent(uid){try{const o={};STASHK.forEach(k=>{const v=ldr(k);if(v!=null)o[k]=v});o.sp4=JSON.stringify(S);o.bad={};Object.keys(localStorage).filter(k=>k.indexOf('sp4_bad')==0).forEach(k=>{o.bad[k]=localStorage.getItem(k)});localStorage.setItem('pend:'+uid,JSON.stringify(o));return true}catch(e){return false}}
 function wipeLocal(){try{STASHK.concat(['dp1',DK,'sync_at']).forEach(k=>localStorage.removeItem(k));Object.keys(localStorage).filter(k=>k.indexOf('sp4_bad')==0).forEach(k=>localStorage.removeItem(k))}catch(e){}
- S=fresh();C=Object.assign({},DEF,S.cfg);S.cfg=C;T={};DP=null;BKT='';msg='';smsg='';TAB=0;CL.last=0;CL.err='';CL.fails=0;WZ.on=0;WZ.auto=0;WZ.d=null;try{localStorage.removeItem('wz1')}catch(e){}rebuild()}
+ S=fresh();C=Object.assign({},DEF,S.cfg);S.cfg=C;T={};DP=null;msg='';smsg='';TAB=0;CL.last=0;CL.err='';CL.fails=0;WZ.on=0;WZ.auto=0;WZ.d=null;try{localStorage.removeItem('wz1')}catch(e){}rebuild()}
 function mergeStash(uid){const raw=ldr('pend:'+uid);if(!raw)return;try{const o=JSON.parse(raw),s2=JSON.parse(o.sp4);if(isRec(s2)){S=mergeState(S,Object.assign(fresh(),s2));C=Object.assign({},DEF,S.cfg);S.cfg=C;rebuild();applyTm();sv('sp4',S);markDirty();CL.pst=uid}
   ['sp4_prev','bk_at','bkn','bfx'].forEach(k=>{if(o[k]!=null&&ldr(k)==null)try{localStorage.setItem(k,o[k])}catch(e){}})}catch(e){}}
 function bindAccount(user){const own=ldr('own1'),uid=user.uid;
@@ -3106,7 +3034,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(a=='dfs'){DF.s=DF.s==b.dataset.v?'':b.dataset.v;render()}else if(a=='dfr'){DF.r=b.dataset.v;render()}else if(a=='dso'){DF.sort=DF.sort=='new'?'old':'new';render()}else if(a=='dsec'){DF.sec=b.dataset.v;render()}
  else if(a=='xshow'||a=='xopen')xsOpen();else if(a=='xno')ovHide();else if(a=='xclose'){ovHide();TAB=0;render();window.scrollTo(0,0)}
  else if(a=='xdone')setDone(id,true);else if(a=='xundo')setDone(id,false);else if(a=='xstart'||a=='xnext'){ovHide();tstart(id);TAB=0;render();window.scrollTo(0,0)}else if(a=='xmore'){XS.n+=7;ovRefresh()}
-  else if(a=='exp')exportText();else if(a=='guest')continueGuest();else if(a=='gin')cloudSignIn();else if(a=='gout')cloudOut();else if(a=='gsync')cloudSync();else if(a=='aon')alarmsOn();else if(a=='aoff')alarmsOff();else if(a=='atest')alarmTest();else if(a=='mrg')importMerge($('bk').value);
+  else if(a=='guest')continueGuest();else if(a=='gin')cloudSignIn();else if(a=='gout')cloudOut();else if(a=='gsync')cloudSync();else if(a=='aon')alarmsOn();else if(a=='aoff')alarmsOff();else if(a=='atest')alarmTest();
  else if(b.dataset.rate){const s=b.dataset.rate.slice(0,-1),n=+b.dataset.rate.slice(-1);if(n>=1&&n<=5&&NM[s]){const R=revW(b.dataset.wk0||String(wkStart().getTime()));R.r[s]=n;R.t=Date.now();save();render()}}});
 document.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.d){if(t.checked&&T.id==t.dataset.d&&T.phase=='study')completeTimedTask();else setDone(t.dataset.d,t.checked)}else if(t.dataset.pt)ptSet(t.dataset.pt,t.checked);
@@ -3577,7 +3505,6 @@ window.addEventListener('popstate',()=>{const at=history.state&&history.state.vx
  if(FXON){FXON=0;if(at==='rvc')RVC=1;fxLeft();try{fxSync()}catch(e){}render();return}
  if(SCH&&at!=='sch'){SCH=0;render();return}
  if(RVC&&at!=='rvc'){RVC=0;render()}});
-const ringSVG=(pct,sz,sw)=>{const r=(sz-sw)/2,c=2*Math.PI*r,o=c*(1-Math.max(0,Math.min(100,pct))/100),m=sz/2;return'<svg class="rg" width="'+sz+'" height="'+sz+'" viewBox="0 0 '+sz+' '+sz+'" aria-hidden="true"><circle cx="'+m+'" cy="'+m+'" r="'+r+'" fill="none" stroke="var(--ln)" stroke-width="'+sw+'"/><circle cx="'+m+'" cy="'+m+'" r="'+r+'" fill="none" stroke="var(--ac)" stroke-width="'+sw+'" stroke-linecap="round" stroke-dasharray="'+c.toFixed(2)+'" stroke-dashoffset="'+o.toFixed(2)+'" transform="rotate(-90 '+m+' '+m+')"/></svg>'};
 function weekInfo(){const w0=wkOf(D0),w1=wkOf(B2),wn=Math.max(1,Math.round(TM.dayDiff(w0,w1)/7)+1),wi=Math.max(1,Math.min(wn,Math.round(TM.dayDiff(w0,wkOf(today()))/7)+1));return{wi,wn}}
 const planPct=()=>{const t=totals();return t.all>0?Math.floor(100*Math.min(1,t.dn/t.all)+1e-6):0};
 const subjOf=b=>b.s||(IM[b.id]&&IM[b.id].s)||'';
@@ -3991,19 +3918,9 @@ function roadFocus(){requestAnimationFrame(()=>{const r=document.getElementById(
 {const _rc17=renderCore;renderCore=P=>{_rc17(P);if(TAB==3)roadFocus();try{vbSync()}catch(e){}}}
 
 // ===== صفحة الدخول: بطاقة Instagram + «نقل جدولي» =====
-let GIMP=0;
 const igCard=()=>'<a class="ig" href="https://www.instagram.com/alm_o2009/" target="_blank" rel="noopener noreferrer" aria-label="صفحة المطوّر أسعد المغربي على Instagram"><span class="ig-av"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4.1"/><circle cx="17.3" cy="6.7" r="1.1" fill="#fff" stroke="none"/></svg></span><span class="ig-tx"><b>أسعد المغربي</b><small dir="ltr">@alm_o2009</small><small>مطوّر «هدفك»</small></span><span class="ig-btn">متابعة</span></a>';
 {const _gh=gateHTML;gateHTML=function(){let h=_gh.apply(this,arguments);
  try{h=h.replace(/<div class="cr">[\s\S]*$/,igCard()+'<div class="cr">© 2026 · جميع الحقوق محفوظة</div></div></div>')}catch(e){}return h}}
-function gateImport(){const el=document.getElementById('gtxt'),txt=el?el.value.trim():'';let o;
- try{o=JSON.parse(txt)}catch(e){CL.msg='هذا النص ليس رمز نقل صالحاً. انسخه كاملاً من جهازك القديم.';render();return}
- const er=validate(o);if(er){CL.msg=er;render();return}
-  delete o.me;
- const nd=Object.keys(o.done||{}).length,np=o.pl&&o.pl.subjects?o.pl.subjects.length:0;
- if(!confirm('سيُنقل إلى هذا الجهاز: '+np+' '+(np==1?'مادة':'مواد')+' و'+nd+' '+(nd==1?'إنجاز':'إنجازات')+' مع الإعدادات. المتابعة؟'))return;
- try{localStorage.setItem(GUEST_KEY,'1')}catch(e){}if(CL.st!='in')CL.st='off';
- try{sv('sp4_prev',S)}catch(e){}if(o.pl){const pl=cleanPl(o.pl);if(pl){S.pl=pl;S.plT=Math.max(+o.plT||0,Date.now());rebuild()}}applyData(o);GIMP=0;CL.msg='';resetDay();render();okMsg('تم نقل جدولك وبياناتك إلى هذا الجهاز بنجاح.')}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-x]');if(!b)return;const a=b.dataset.x;if(a=='gimp'){GIMP=GIMP?0:1;render()}else if(a=='gimpgo')gateImport()});
 
 // ===== الزر العائم الدائري + نافذة عائمة خارج التطبيق (حيث يدعمها المتصفح) =====
 // ملاحظة تقنية: صلاحية «العرض فوق التطبيقات الأخرى» غير متاحة لتطبيقات الويب (PWA). البديل: دائرة عائمة داخل التطبيق + Picture-in-Picture على أندرويد كروم.
@@ -4113,7 +4030,7 @@ function planEditCleanup(){
 // الإحصاءات: مستند واحد لكل مستخدم في stats. الضيف بلا اسم، ومن يسجّل دخوله يظهر اسمه وإيميله للمالك (ويُبلَّغ بذلك).
 // بلا إعداد Firebase لا يحدث أي اتصال إطلاقاً.
 var RC={};
-const RC_KEY='rc1',ST_KEY='st1',MSG0=MSG.slice(),PRF0=PRF.slice();
+const RC_KEY='rc1',ST_KEY='st1',PRF0=PRF.slice();
 function feat(k){return!(RC&&RC.features&&RC.features[k]===false)}
 function rcText(k,d){return(RC&&RC.texts&&RC.texts[k])||d}
 const rcStr=(v,n)=>typeof v=='string'?v.slice(0,n):'';
@@ -4137,7 +4054,7 @@ function rcTheme(){let el=$('rc-theme');const t=RC.theme||{};let L='',K='';
  const css=(L?':root{'+L+'}':'')+(K?'@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){'+K+'}}:root[data-theme="dark"]{'+K+'}':'');
  if(!el){if(!css)return;el=document.createElement('style');el.id='rc-theme';document.head.appendChild(el)}el.textContent=css}
 function rcApply(c){RC=rcClean(c);
- MSG.splice(0,MSG.length,...(RC.texts.daily.length?RC.texts.daily:MSG0));
+ 
  PRF.splice(0,PRF.length,...(!RC.reflections.length?PRF0:RC.reflMode=='replace'?RC.reflections:PRF0.concat(RC.reflections)));
  rcTheme()}
 function rcBanner(){const a=RC.announce;if(!a||!a.on||!(a.title||a.body))return'';

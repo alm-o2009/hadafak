@@ -197,7 +197,7 @@ const vLock=()=>'<div class="card"><h2>اللوحة مقفلة</h2>'+pass('code'
 const FEATS=[['goals','خيوط الأهداف'],['audit','دقّق الحساب'],['prayer','مؤقّت الصلاة'],['reflections','العِبر والحِكم'],['upcoming','الأيام القادمة']];
 function vContent(){const n=need();if(n)return n;if(!CF)return'<div class="card"><button class="pr" data-a="cfg">تحميل المحتوى</button></div>';
  const a=CF.announce,t=CF.texts,d=CF.defaults;
- return'<div class="card"><h2>عبارات التحفيز اليومية</h2><small>عبارة في كل سطر. اتركها فارغة لتبقى العبارات الأصلية.</small><textarea id="daily" rows="5">'+esc((t.daily||[]).join('\n'))+'</textarea></div>'
+ return''
   +'<div class="card"><h2>العِبر والحِكم</h2><label for="rmode">عباراتك</label><select id="rmode"><option value="add">تُضاف إلى الأصلية</option><option value="replace"'+(CF.reflMode=='replace'?' selected':'')+'>تحلّ محل الأصلية</option></select>'
   +CF.reflections.map((r,i)=>'<div class="u"><input data-rt="'+i+'" placeholder="عنوان (اختياري)" aria-label="عنوان العبرة '+(i+1)+'" value="'+esc(r.t)+'"><textarea data-rb="'+i+'" rows="3" aria-label="نص العبرة '+(i+1)+'">'+esc(r.b)+'</textarea><button data-a="rdel" data-i="'+i+'">حذف</button></div>').join('')+'<div class="row"><button data-a="radd">+ عبرة جديدة</button></div></div>'
   +'<div class="card"><h2>شاشة الدخول</h2><label for="gk">السطر الصغير</label><input id="gk" maxlength="80" value="'+esc(t.gateKicker)+'" placeholder="خطة واضحة، وخطوة صغيرة كل يوم"><label for="gl">النص التعريفي</label><textarea id="gl" rows="3" maxlength="240">'+esc(t.gateLead)+'</textarea></div>'
@@ -207,8 +207,8 @@ function vContent(){const n=need();if(n)return n;if(!CF)return'<div class="card"
 // ما في الحقول يُنقل إلى CF قبل أي إعادة رسم حتى لا يضيع ما كُتب
 function readContent(){if(!CF)return;const v=id=>$(id).value.trim();
  if($('an_t')){const a=CF.announce,n={on:!!a.on,title:v('an_t'),body:v('an_b'),tone:$('an_tone').value,link:v('an_l')};n.id=n.title!==(a.title||'')||n.body!==(a.body||'')||!a.id?'a'+Date.now().toString(36):a.id;CF.announce=n}
- if(!$('daily'))return;
- CF.texts={daily:$('daily').value.split('\n').map(x=>x.trim()).filter(Boolean),gateKicker:v('gk'),gateLead:v('gl')};
+ if(!$('gk'))return;
+ CF.texts={gateKicker:v('gk'),gateLead:v('gl')};
  CF.reflMode=$('rmode').value;CF.reflections=CF.reflections.map((r,i)=>({t:document.querySelector('[data-rt="'+i+'"]').value.trim(),b:document.querySelector('[data-rb="'+i+'"]').value.trim()}));
  CF.features={};document.querySelectorAll('[data-f]').forEach(c=>{if(!c.checked)CF.features[c.dataset.f]=false});
  CF.defaults=$('dfon').checked?{s:+v('df_s'),f:+v('df_f'),a:+v('df_a'),t:+v('df_t')}:null}
