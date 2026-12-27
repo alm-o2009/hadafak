@@ -2009,6 +2009,15 @@ body{background:var(--bg)}
 #igfab{scale:.8;opacity:.9}
 :focus-visible{outline:3px solid #c98a3a;outline-offset:2px}
 </style>
+<style id="v23-focus">
+#app .card.tdy .tdy-go.nowc{display:block;text-align:start;padding:34px 20px 12px!important;cursor:default}
+#app .nowc small{color:var(--ha);font-weight:700}#app .nowc h2{margin:6px 0 2px;font-size:1.6rem;color:inherit}#app .nowc p{margin:0 0 18px;opacity:.85}
+#app .nowc button{display:block;width:100%;min-height:52px;border:0;border-radius:14px;font:inherit;font-weight:700;cursor:pointer}
+#app .nowc .now-b{background:var(--ha);color:var(--hb);font-size:1.15rem}#app .nowc .now-a{background:none;color:inherit;box-shadow:none;margin-top:6px;min-height:44px}
+#app .goal-line{display:block;width:100%;text-align:start;font:inherit;color:var(--tx);cursor:pointer}
+.goal-line span{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}.goal-line>i{display:block;height:8px;margin-top:10px;border-radius:8px;background:var(--ln);overflow:hidden}.goal-line>i>i{display:block;height:100%;background:var(--ac)}
+.more>summary{cursor:pointer;font-weight:700;min-height:28px}#app .wz .g2b{grid-template-columns:1fr}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><defs><radialGradient id="hd-bg" cx=".30" cy=".22" r="1.1"><stop offset="0" stop-color="#2D6757"/><stop offset=".5" stop-color="#1A4338"/><stop offset="1" stop-color="#0D2822"/></radialGradient>
@@ -3199,7 +3208,7 @@ function wz3(){const d=WZ.d,nm=id=>(d.subjects.find(x=>x.id==id)||{}).name||'';r
  +d.tasks.map(t=>'<div class="card sbx '+t.s+'"><div class="row"><b>'+esc(t.t)+'</b><button class="ghost" data-wz="deltask:'+esc(t.id)+'" aria-label="حذف المهمة">حذف</button></div><small class="mu">'+esc(nm(t.s))+' · '+fh(t.h)+' ساعة'+(t.r?' · من '+fm(new Date(t.r)):'')+'</small></div>').join('')}
 function wz4(){const h=WZ.h,d=WZ.d;return'<h1>كم ساعة تدرس؟</h1><p class="mu">يوزّع التطبيق دروسك داخل هذه الساعات كل يوم (الأحد – الخميس أيام دوام، والجمعة والسبت منفصلان).</p>'
  +'<div class="card"><div class="g2b">'+wzDur('wzhs','أيام الدوام (الدراسة يومياً)','h:s',h.s)+wzDur('wzhf','يوم الجمعة','h:f',h.f,'0 ساعة و0 دقيقة = راحة')+wzDur('wzha','يوم السبت','h:a',h.a,'0 ساعة و0 دقيقة = راحة')+wzClock('wzht','بداية الدراسة','h:t',h.t,'اختر الساعة ثم صباحاً (ص) أو مساءً (م)')+'</div></div>'
-  +'<div class="card"><b>المراجعة الأسبوعية</b><div class="g2b" style="margin-top:8px">'+wzNum('wzrvd','كم يوم مراجعة تريد في الأسبوع؟','d:rvDays',d.rvDays==null?(d.rv?2:0):d.rvDays,0,7,1,'0 = بدون مراجعة أسبوعية')+wzNum('wzrvm','كم دقيقة تستغرق كل مراجعة؟','d:rvMins',d.rvMins||90,15,360,15,'من 15 دقيقة إلى 6 ساعات')+'</div><small class="mu">تتوزع أيام المراجعة تلقائياً خلال الأسبوع، وتُقتطع مدتها من وقت الدراسة اليومي.</small></div>'}
+  +'<details class="card"'+(window.__rv?' open':'')+' ontoggle="window.__rv=this.open"><summary><b>المراجعة الأسبوعية</b> (مضبوطة تلقائياً)</summary><div class="g2b" style="margin-top:8px">'+wzNum('wzrvd','كم يوم مراجعة تريد في الأسبوع؟','d:rvDays',d.rvDays==null?(d.rv?2:0):d.rvDays,0,7,1,'0 = بدون مراجعة أسبوعية')+wzNum('wzrvm','كم دقيقة تستغرق كل مراجعة؟','d:rvMins',d.rvMins||90,15,360,15,'من 15 دقيقة إلى 6 ساعات')+'</div><small class="mu">تتوزع أيام المراجعة تلقائياً خلال الأسبوع، وتُقتطع مدتها من وقت الدراسة اليومي.</small></details>'}
 function wz5(){const pv=wzPreview();if(!pv)return'<h1>ملخّص جدولك</h1><div class="note bd"><small>تعذّر حساب الجدول. ارجع وراجع إجاباتك.</small></div>';
  const ok=pv.over<=0&&!pv.aft,days=Math.max(0,Math.round((pv.end-today())/DAY));
  return'<h1>ملخّص جدولك</h1><div class="card"><div class="stats"><div><b>'+pv.n+'</b><small>درس ومهمة</small></div><div><b>'+fh(pv.h)+'</b><small>ساعة دراسة</small></div><div><b>'+days+'</b><small>يوماً حتى الموعد</small></div></div></div>'
@@ -3549,9 +3558,9 @@ const titleOf=b=>b.rv?('مراجعة '+(NM[b.s]||'')):(IM[b.id]?IM[b.id].t:'');
 // ===== لوحة «اليوم»: تقدّم الخطة ← جدولي اليوم ← مؤقّت الصلاة في مكانه ← الأيام القادمة =====
 function viewDash(P){
  const t=today(),pre=t<D0,post=t>B2,w=weekInfo(),pp=planPct(),tt=totals(),dp=dayProg(),act=T.id||T.phase=='break';
- let h='<h1>'+AR[t.getDay()]+' '+fm(t)+'</h1><p class="mu">'+esc(MSG[Math.floor(Date.now()/864e5)%MSG.length])+'</p>'+rcBanner();
+ let h='<h1>'+AR[t.getDay()]+' '+fm(t)+'</h1>'+rcBanner();
  const onTrack=!(P&&P.over>0);
- h+='<section class="card hero" aria-label="تقدّم الخطة"><div class="hero-in"><div class="hero-ring">'+ringSVG(pp,92,10)+'<b>'+pp+'<small>%</small></b></div><div class="hero-tx"><small>تقدّم خطتك</small><b>'+(pre?'تبدأ '+AR[D0.getDay()]+' '+fm(D0):post?'انتهى موعد الخطة':'الأسبوع '+w.wi+' من '+w.wn)+'</b><span>أنجزتَ '+dur(tt.dn)+' من '+dur(tt.all)+'</span><i class="chip '+(onTrack?'ok':'wa')+'">'+(onTrack?'على المسار':'تحتاج تسريعاً')+'</i></div></div><span class="bar" role="progressbar" aria-valuenow="'+pp+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+pp+'%"></i></span></section>';
+const GL='<button class="card goal-line" data-x="goplan"><span><b>'+(pre?'تبدأ '+AR[D0.getDay()]+' '+fm(D0):post?'انتهى موعد الخطة':'باقي '+Math.max(0,Math.round((B2-today())/DAY))+' يوماً على هدفك')+'</b><small>'+(onTrack?'أنجزت '+pp+'%':'قد تتأخر، راجع خطتك')+'</small></span><i><i style="width:'+pp+'%"></i></i></button>';
  const W=flWork(),s=dayState();
  if(pre)h+='<section class="card"><b>الخطة لم تبدأ بعد</b><p class="mu">تبدأ '+AR[D0.getDay()]+' '+fm(D0)+'. يمكنك مراجعة الجدول الكامل من تبويب «الخطة».</p></section>';
  else{
@@ -3565,7 +3574,8 @@ function viewDash(P){
   const nk=live?'المهمة الجارية':brk||dp.dn>0?'المهمة التالية':'أول مهمة';
   const hm=m=>{m=Math.round(m);return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
   const endAt=WB.length&&WB[WB.length-1].e!=null?WB[WB.length-1].e+(!act&&WB[0].a!=null?Math.max(0,nowMin()-WB[0].a):0):null; // لم يبدأ بعد: النهاية تُحسب من الآن
-  h+='<section class="card cta tdy'+(fb&&!fin?' '+subjOf(fb):'')+(fin?' is-fin':'')+(rest?' is-rest':'')+(late?' is-now':'')+PA+'" aria-label="جدولي اليوم">'
+  if(fb&&!fin)h+='<section class="card cta tdy '+subjOf(fb)+'" aria-label="مهمتك الآن"><div class="tdy-go nowc"><small>'+(live?'مهمتك الجارية':late?'حان وقت مهمتك':'مهمتك الآن')+'</small><h2>'+esc(titleOf(fb))+'</h2><p>'+esc(NM[subjOf(fb)]||'')+' · '+dur(fb.p)+'</p><button class="now-b" data-x="'+(act&&live?'fxopen':'sk')+'" data-bk="'+esc(fb.bk)+'">'+(act&&live?'تابع الدراسة':'ابدأ الدراسة')+'</button><button class="now-a" data-x="sch">كل مهام اليوم ('+WB.length+')</button></div></section>';
+else h+='<section class="card cta tdy'+(fb&&!fin?' '+subjOf(fb):'')+(fin?' is-fin':'')+(rest?' is-rest':'')+(late?' is-now':'')+PA+'" aria-label="جدولي اليوم">'
    +(go?'<button class="tdy-go" data-x="sch" aria-label="'+lb+'">':'<div class="tdy-go">')
    +'<span class="tdy-head"><span class="tdy-arch" aria-hidden="true">'+(fin||rest?ic('ck'):PLAY_SVG)+'</span><span class="tdy-tt"><small>جدولي اليوم</small><b>'+hl+'</b></span></span>'
    +(fb&&!fin?'<span class="tdy-next"><span class="tdy-ic" aria-hidden="true">'+subjSvg(NM[subjOf(fb)]||'')+'</span><span class="tdy-nx"><small>'+nk+' · '+dur(fb.p)+'</small><b>'+esc(titleOf(fb))+'</b></span></span>':'')
@@ -3574,12 +3584,13 @@ function viewDash(P){
    +(go?'<span class="tdy-btn"><span>'+lb+'</span><i aria-hidden="true">‹</i></span>':'')
    +(go?'</button>':'</div>')+'</section>';
  }
+h+=GL;
  if(act&&T.id&&IM[T.id])h+='<button class="card runcard '+(IM[T.id].s||'')+'" data-x="fxopen"><span class="rc-ic">'+subjSvg(NM[IM[T.id].s]||'')+'</span><span class="rc-tx"><b>'+esc(IM[T.id].t)+'</b><small>'+(T.st=='run'?'المؤقّت يعمل':'متوقّف مؤقتاً')+' · اضغط للمتابعة</small></span><b class="rc-t" id="rct">'+fT(cur())+'</b></button>';
  else if(T.phase=='break')h+='<button class="card runcard" data-x="fxopen"><span class="rc-ic">'+ic('cf')+'</span><span class="rc-tx"><b>استراحة</b><small>اضغط للمتابعة</small></span><b class="rc-t" id="rct">'+fT(Math.max(0,(T.expected||0)-cur()))+'</b></button>';
  h+=readyLessonsHTML();
- try{if(feat('goals'))h+=goalsHTML(P)}catch(e){}
- try{h+=prCard()}catch(e){}
+ try{if(feat('goals')&&!onTrack)h+=goalsHTML(P)}catch(e){}
  try{const up=feat('upcoming')&&P&&P.days.filter(d=>d.d>t&&d.bl.some(b=>b.id||b.rv)).slice(0,3);if(up&&up.length)h+='<h2>الأيام القادمة</h2><div class="card upc">'+up.map(d=>'<div class="upr"><b>'+AR[d.d.getDay()]+' '+fm(d.d)+'</b><span>'+dur(d.h)+'</span></div>').join('')+'<button class="ghost" data-x="goplan">عرض الخطة كاملة</button></div>'}catch(e){}
+try{const pc=prCard();if(pc)h+='<details class="card more"'+(window.__mo||/prc nw/.test(pc)?' open':'')+' ontoggle="window.__mo=this.open"><summary>مؤقّت الصلاة والعبرة</summary>'+pc+'</details>'}catch(e){}
  return h}
 
 // ===== شاشة «جدولي اليوم»: كل مهام اليوم بالترتيب، الأنسب مميّز، وأي مهمة تضغطها تبدأ بها =====
