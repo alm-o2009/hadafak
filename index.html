@@ -2459,7 +2459,7 @@ const tPrev=v=>TM.clock(Math.round((+v||0)*60));
 const sFld=(k,l,hint,step)=>'<label for="c'+k+'">'+l+(hint?'<br><small class="mu">'+hint+'</small>':'')+'</label><input type="number" inputmode="decimal" step="'+(step||.25)+'" min="'+RNG[k][0]+'" max="'+RNG[k][1]+'" id="c'+k+'" data-k="'+k+'" value="'+C[k]+'">';
 /* ===== إعدادات مرتّبة في أقسام + نقل بيانات نصي + عن التطبيق ===== */
 const LOGO='<svg viewBox="0 0 512 512" aria-hidden="true" focusable="false"><rect width="512" height="512" rx="116" fill="#F3EBDD"/><rect x="3" y="3" width="506" height="506" rx="113" fill="none" stroke="#183D34" stroke-opacity=".2" stroke-width="6"/><g transform="translate(93.228 66.560) scale(0.53514)"><path d="M304.03 0.15C316.37 24.77 334.77 43.28 359.23 55.70C334.77 68.11 316.37 86.63 304.03 111.24C291.69 86.63 273.29 68.11 248.83 55.70C273.29 43.28 291.69 24.77 304.03 0.15Z" fill="#D99F52"/><path d="M265.00 112.48L304.07 137.17L343.64 112.28C350.91 107.70 377.70 111.21 384.41 115.71L478.14 178.66C479.14 179.33 478.63 181.06 479.26 182.08C479.75 182.88 481.45 182.90 481.45 183.84L481.52 266.20L329.81 167.96C329.07 167.48 328.00 168.72 327.19 168.36C312.42 161.74 297.76 161.04 282.80 167.54C281.45 168.12 279.67 167.30 278.44 168.10L128.13 265.70L128.06 184.13C128.06 182.62 130.04 181.85 130.91 180.62C131.76 179.41 131.70 177.50 132.93 176.67L223.26 115.80C229.80 111.39 257.94 108.01 265.00 112.48Z" fill="#194134"/><path d="M322.86 185.12L478.73 284.82C480.38 285.88 481.60 288.00 481.60 289.96L481.55 379.86C481.55 380.78 472.05 374.88 471.30 374.38C464.65 369.94 458.10 365.33 451.47 360.85C431.85 347.58 412.38 334.08 392.65 320.97C357.41 297.54 322.01 274.04 285.43 252.74C273.04 245.52 260.72 238.17 248.09 231.36C242.57 228.39 236.42 226.21 231.12 222.86C230.84 222.69 228.78 220.82 229.58 220.32L288.67 183.47C294.02 180.14 317.73 181.83 322.86 185.12Z" fill="url(#hdxg2)"/><path d="M110.30 195.63L110.30 276.36L23.90 336.56C23.64 336.74 21.45 340.80 20.32 341.82C20.22 341.91 17.14 344.34 17.14 343.05L16.94 264.83C16.91 255.99 35.69 226.55 43.34 222.24L100.58 189.95C104.92 187.50 110.30 190.64 110.30 195.63Z" fill="#8A967D"/><path d="M507.62 191.18L565.81 225.48C572.30 229.30 590.50 259.54 590.50 266.97L590.48 344.91C590.48 346.13 587.30 343.66 587.17 343.55C585.68 342.25 583.50 338.28 582.77 337.75L499.09 277.04L499.07 196.07C499.07 191.68 503.84 188.96 507.62 191.18Z" fill="#C17843"/><path d="M217.64 233.67L287.02 272.86C287.44 273.10 286.95 273.83 286.86 274.31C286.56 276.01 268.37 286.30 265.55 288.02C250.78 297.07 236.09 306.29 221.47 315.58C177.03 343.82 132.74 372.32 88.60 401.02C67.32 414.87 44.43 427.99 25.72 445.29C19.54 451.01 14.16 457.17 9.13 463.92C8.09 465.33 0.85 477.26 0.85 474.11L0.92 400.42C0.93 385.73 22.88 359.68 34.27 350.24C72.80 318.29 118.29 292.55 160.46 265.65C168.62 260.45 210.84 229.83 217.64 233.67Z" fill="#B56837"/><path d="M308.21 285.50L481.22 400.81C484.74 403.16 488.70 420.56 484.46 423.43L435.01 456.89C434.24 457.41 433.23 455.70 432.36 456.03C431.74 456.27 431.20 457.41 430.65 457.04L312.23 377.54C310.60 376.44 299.29 375.40 297.55 376.54L129.70 486.34L129.71 398.62C129.71 397.43 131.44 396.92 131.99 395.86C132.54 394.82 132.08 393.13 133.07 392.49L302.35 284.45C304.02 283.39 306.56 284.40 308.21 285.50Z" fill="url(#hdxg6)"/><path d="M592.03 462.03L513.72 514.98L445.42 467.87L502.11 420.90L577.64 365.92C578.15 365.56 580.51 361.48 581.75 360.40C610.05 379.47 615.13 429.11 596.00 455.87C595.19 457.00 592.55 461.67 592.03 462.03Z" fill="url(#hdxg7)"/><path d="M112.35 407.09L112.32 493.10C112.32 498.73 97.75 505.89 93.58 508.60C74.19 521.22 53.33 533.12 35.74 548.21C26.59 556.06 18.33 564.83 11.55 574.82C9.30 578.13 7.16 581.54 5.19 585.02C4.92 585.49 0.92 591.01 0.92 590.13L0.93 512.98C0.93 511.24 4.05 504.79 4.85 502.32C15.35 469.88 42.71 450.89 70.03 433.22C79.28 427.24 88.58 421.29 97.71 415.14C101.10 412.86 106.25 407.84 110.33 407.18C111.00 407.07 112.35 406.42 112.35 407.09Z" fill="url(#hdxg9)"/><path d="M214.71 453.42L214.70 557.10C214.70 558.33 212.84 558.78 212.31 559.88C211.52 561.53 211.74 563.93 210.23 564.96L138.35 613.88C135.20 616.03 130.92 613.77 130.92 609.96L130.88 511.42C130.87 510.22 132.64 509.72 133.14 508.63C133.66 507.52 132.95 505.72 133.98 505.06L214.71 453.42Z" fill="url(#hdxg10)"/><path d="M392.50 453.06L580.96 582.97C581.51 583.34 580.66 584.30 580.80 584.95C581.15 586.69 606.23 614.28 606.23 629.93L606.22 707.84L397.40 565.68C397.07 565.46 394.73 559.85 394.32 558.86C393.99 558.06 392.48 557.86 392.48 556.99L392.50 453.06Z" fill="#183F32"/><path d="M606.24 472.29L606.21 589.91C606.21 590.65 600.75 584.43 600.32 583.83C598.67 581.53 592.68 571.91 591.61 571.12L528.76 524.67L606.24 472.29Z" fill="#E0AC60"/><path d="M112.77 518.16L112.64 622.59C112.64 623.12 107.45 633.84 106.99 634.15L0.85 705.72L0.97 630.00C0.97 627.58 4.23 620.46 5.22 617.38C15.85 584.18 41.36 563.32 69.33 544.78C78.79 538.51 88.33 532.38 97.80 526.14C101.72 523.56 105.97 519.70 110.42 518.13C110.75 518.01 112.77 517.59 112.77 518.16Z" fill="url(#hdxg13)"/><path d="M276.24 539.18L331.17 539.17C332.09 539.17 338.27 546.45 339.43 547.56C339.53 547.65 343.72 552.05 342.22 552.04L264.92 551.93C263.48 551.93 267.73 547.35 267.87 547.22C269.13 546.03 274.98 539.18 276.24 539.18Z" fill="url(#hdxg14)"/><path d="M375.31 583.51L232.05 583.47C231.01 583.47 237.26 576.59 237.74 576.13C240.16 573.79 248.30 563.70 251.44 563.70L356.21 563.62C356.85 563.62 356.72 564.81 357.13 565.29C360.21 568.98 365.49 572.41 369.13 575.79C369.68 576.30 376.41 583.51 375.31 583.51Z" fill="#184034"/><path d="M420.60 626.31L187.13 626.30C186.57 626.30 187.12 625.17 187.26 624.63C188.03 621.64 194.22 617.76 196.44 615.67C199.51 612.79 213.48 598.35 216.53 598.34L391.42 598.34C393.22 598.34 409.02 613.39 411.57 615.79C413.66 617.77 419.98 622.03 420.58 624.86C420.68 625.33 421.09 626.31 420.60 626.31Z" fill="#184134"/><path d="M444.73 647.23L490.63 690.57L116.75 690.56L162.54 647.30C163.18 646.70 164.38 647.67 165.17 647.30C166.51 646.69 172.02 643.62 172.73 643.62L435.53 643.60C437.04 643.60 437.91 645.56 439.33 646.10C441.05 646.74 443.39 645.97 444.73 647.23Z" fill="#194134"/><path d="M498.50 296.13L575.89 351.57C577.18 352.49 580.42 357.64 581.91 359.55C581.39 360.73 579.85 366.38 579.03 366.95L504.55 418.56C501.96 420.36 498.50 409.66 498.50 408.97L498.50 296.13Z" fill="url(#hdxg8)"/></g></svg>';
-const APPVER='47';const ARCHOK='<svg class="arch-ok" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="38" fill="none" stroke="#F3EBDD" stroke-width="6"/><circle cx="48" cy="48" r="38" fill="none" stroke="#17382F" stroke-width="1.6" stroke-dasharray="3.6 3.2" stroke-linecap="round" opacity=".45"/><circle cx="48" cy="48" r="25.5" fill="none" stroke="#DDBD76" stroke-width="6"/><circle cx="48" cy="48" r="14" fill="#B86F50"/><path d="M41.6 48.6l4.8 4.8 8.6-10.4" stroke="#F3EBDD" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>';
+const APPVER='1.48';const ARCHOK='<svg class="arch-ok" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="38" fill="none" stroke="#F3EBDD" stroke-width="6"/><circle cx="48" cy="48" r="38" fill="none" stroke="#17382F" stroke-width="1.6" stroke-dasharray="3.6 3.2" stroke-linecap="round" opacity=".45"/><circle cx="48" cy="48" r="25.5" fill="none" stroke="#DDBD76" stroke-width="6"/><circle cx="48" cy="48" r="14" fill="#B86F50"/><path d="M41.6 48.6l4.8 4.8 8.6-10.4" stroke="#F3EBDD" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>';
 let SO={};
 const flat=h=>h.replace(/^<div class="card"><b>[^<]*<\/b>(<br>)?/,'<div class="card">');
 function secHTML(k,icn,title,desc,body){return'<details class="card sec" data-sec="'+k+'"'+(SO[k]?' open':'')+'><summary><span class="sic">'+ic(icn)+'</span><span class="stt"><b>'+title+'</b><small>'+desc+'</small></span></summary><div class="sbody">'+body+'</div></details>'}
@@ -2500,7 +2500,22 @@ function setCfg(t){const k=t.dataset.k,r=RNG[k];let v=parseFloat(t.value);
 // الرسم الخارجي كان يكتب بعدها صفحة بُنيت من بيانات قديمة. الآن يُؤجَّل الرسم الداخلي إلى ما بعد انتهاء الخارجي.
 /* يمنع إعادة رسم متداخلة */
 let renderBusy=0,renderAgain=0;
-function renderGuarded(){if(renderBusy){renderAgain=1;return}renderBusy=1;try{renderBase()}finally{renderBusy=0}if(renderAgain){renderAgain=0;render()}}
+function todayP(id){return progressOf(id)-progressOf(id,today().getTime())}
+/* رقم جزء الدرس المقسوم اليوم */
+function partLbl(id){const a=DP&&DP.k==today().getTime()&&DP.bh&&DP.bh[id];if(!a||a.length<2)return'';const d=todayP(id);let c=0,i=0;for(;i<a.length-1;i++){c+=a[i];if(d<c-.01)break}return' (الجزء '+(i+1)+' من '+a.length+')'}
+/* يضمن أن الجزء المنتهي محسوب فعلاً فلا يعود للظهور */
+function topUp(id,goal){if(!IM[id]||S.done[id]||todayP(id)>=goal-.01)return false;const t0=today().getTime(),h=goal-S.log.reduce((a,l)=>a+(l.id==id&&l.at>=t0&&!l.pt&&!l.rep?+l.h||0:0),0);if(!(h>0))return false;S.log.push({id,h,at:Date.now(),sid:'bk-'+Date.now()+'-'+Math.random().toString(36).slice(2,6)});save();return true}
+function hdDayTable(){const old=document.getElementById('hdt');if(old)old.remove();const c=document.querySelector('#app .tdy');if(!c||TAB!=0||!DP||DP.k!=today().getTime()||!DP.bh)return;
+ const rows=[],seen={};DP.vis.forEach(id=>{if(!IM[id])return;const a=DP.bh[id]||[0],d=todayP(id);let t=0;a.forEach((h,i)=>{t+=h;rows.push([(NM[IM[id].s]||'')+': '+IM[id].t+(a.length>1?' (الجزء '+(i+1)+' من '+a.length+')':''),!!S.done[id]||(h>0&&d>=t-.01)])})});
+ DP.rv.forEach(([k,j])=>{if(seen[k+j])return;seen[k+j]=1;rows.push(['مراجعة '+(NM[j]||''),!!((S.rev[k]||{}).d||{})[j]])});
+ if(!rows.length)return;const n=rows.filter(r=>r[1]).length;
+ c.insertAdjacentHTML('afterend','<section id="hdt"><div><b>جدول اليوم</b><small>'+(n==rows.length?'أتممت مهام اليوم 🎉':n+' من '+rows.length)+'</small></div><ul>'+rows.map(r=>'<li class="'+(r[1]?'ok':'')+'"><i>'+(r[1]?'✓':'')+'</i><span>'+esc(r[0])+'</span></li>').join('')+'</ul></section>')}
+/* بطاقة الإنجاز والمهمة الجاية */
+function hdNext(done,tok){const f=flWork()[0];if(!tok||(IM[tok]&&S.done[tok]))tok=f?tokOf(f):null;const i=tok&&tokInfo(tok);if(!i)return;
+ const idle=!(T.id||T.rv||T.phase=='break');let d=document.getElementById('hdd');if(d)d.remove();d=document.createElement('dialog');d.id='hdd';d.className='hdn';
+ d.innerHTML='<b class="ok">✓</b><h3>أحسنت! أنجزت</h3><p>'+esc(done)+'</p><p class="nx"><small>'+(T.phase=='break'?'بعد الاستراحة':'المهمة الجاية')+'</small><br>'+esc(i.title+(IM[tok]?partLbl(tok):''))+'</p>'+(idle?'<button type="button" data-n="go">ابدأها</button>':'')+'<button type="button">'+(idle?'لاحقاً':'تمام')+'</button>';
+ document.body.appendChild(d);d.onclick=e=>{const b=e.target.closest('button');if(!b)return;d.remove();if(b.dataset.n)autoStart(tok)};d.showModal()}
+function renderGuarded(){if(renderBusy){renderAgain=1;return}renderBusy=1;try{renderBase();hdDayTable()}finally{renderBusy=0}if(renderAgain){renderAgain=0;render()}}
 // ======================= completed tasks, undo, achievements history =======================
 // A task has: a CURRENT state (S.done[id]) and an EVENT history (S.ev: d = completed, r = reopened). Completing never deletes the task.
 function evAdd(id,k,at,ex){const it=IM[id],e={id,k,at,t:it?it.t:id,s:it?it.s:''};if(ex)Object.assign(e,ex);S.ev.push(e)}
@@ -2576,13 +2591,13 @@ function dayFirst(k,X){const sd=S.done,sp=S.pz,dn={};for(const id in sd)if(sd[id
 function daySig(){const t0=today().getTime(),a=[],lg=(S.log||[]).filter(l=>l&&l.at<t0&&!l.rep&&IM[l.id]).map(l=>l.id+'|'+l.at+'|'+l.h+'|'+(l.pt?1:0)+'|'+(l.sid||'')).sort();for(const id in S.done)if(+S.done[id]<t0)a.push(id);a.sort();return a.length+':'+hid(a.join(','))+':'+hid(lg.join(';'))+':'+hid(Object.keys(DEF).map(k=>C[k]).join(','))}
 function resetDay(){DP=null;try{localStorage.removeItem('dp1')}catch(e){}}
 function dpEnsure(P){const t0=today().getTime(),sg=daySig();
- if(DP&&DP.k==t0&&DP.vis&&DP.part&&DP.ph){if(DP.sg===undefined){DP.sg=sg;dpSave()}if(DP.sg===sg)return}
+ if(DP&&DP.k==t0&&DP.vis&&DP.part&&DP.ph&&DP.bh){if(DP.sg===undefined){DP.sg=sg;dpSave()}if(DP.sg===sg)return}
  const td=t0>=D0.getTime()?dayFirst(t0):null,req=[],vis=[],rv=[],sch={},part={},ph={};
  if(td)td.bl.forEach(b=>{if(b.id){if(!vis.includes(b.id))vis.push(b.id);if(b.last&&!req.includes(b.id))req.push(b.id)}else if(b.rv)rv.push([b.k,b.s])});
- if(td)td.bl.forEach(b=>{if(b.id){ph[b.id]=(ph[b.id]||0)+b.p;if(!req.includes(b.id))part[b.id]=(part[b.id]||0)+b.p}});
+ const bh={};if(td)td.bl.forEach(b=>{if(b.id){(bh[b.id]=bh[b.id]||[]).push(b.p);ph[b.id]=(ph[b.id]||0)+b.p;if(!req.includes(b.id))part[b.id]=(part[b.id]||0)+b.p}});
  Object.keys(S.done).forEach(id=>{if(IM[id]&&sameDay(S.done[id],today())&&IM[id].r<=today()&&!vis.includes(id)){vis.push(id);req.push(id)}});
  const P2=t0>=D0.getTime()?plan(st0(),null,0,undefined,new Set(vis)):(P||plan(st0()));P2.days.forEach(x=>{const t=x.d.getTime();if(t>t0&&t<=addD(today(),14).getTime())x.bl.forEach(b=>{if(b.id&&!(b.id in sch)&&!vis.includes(b.id))sch[b.id]=t})});
- DP={k:t0,sg,req,vis,rv,sch,part,ph,h:td?td.h:0,cel:0};const st=dayState();if(st&&st.complete){DP.cel=Date.now();dmSet(t0,Date.now())}dpSave()}
+ DP={k:t0,sg,req,vis,rv,sch,part,ph,bh,h:td?td.h:0,cel:0};const st=dayState();if(st&&st.complete){DP.cel=Date.now();dmSet(t0,Date.now())}dpSave()}
 
 const ptSid=id=>'pt-'+(DP?DP.k:0)+'-'+id;
 const ptDone=id=>!!(DP&&DP.k==today().getTime()&&S.log.some(l=>l.sid==ptSid(id)));
@@ -3396,7 +3411,7 @@ h=h.replace(/<h1>.*?<\/h1>/,()=>GL);
   const nk=live?'المهمة الجارية':brk||dp.dn>0?'المهمة التالية':'أول مهمة';
   const hm=m=>{m=Math.round(m);return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
   const endAt=WB.length&&WB[WB.length-1].e!=null?WB[WB.length-1].e+(!act&&WB[0].a!=null?Math.max(0,nowMin()-WB[0].a):0):null; // لم يبدأ بعد: النهاية تُحسب من الآن
-  if(fb&&!fin)h+='<section class="card cta tdy '+subjOf(fb)+'" aria-label="مهمتك الآن"><div class="tdy-go nowc"><small>'+(live?'مهمتك الجارية':late?'حان وقت مهمتك':'مهمتك الآن')+'</small><h2>'+esc(titleOf(fb))+'</h2><p>'+esc(NM[subjOf(fb)]||'')+' · '+dur(fb.p)+'</p><button class="now-b" data-x="'+(act&&live?'fxopen':'sk')+'" data-bk="'+esc(fb.bk)+'">'+(act&&live?'تابع الدراسة':'ابدأ الدراسة')+'</button><button class="now-a" data-x="sch">كل مهام اليوم ('+WB.length+')</button></div></section>';
+  if(fb&&!fin)h+='<section class="card cta tdy '+subjOf(fb)+'" aria-label="مهمتك الآن"><div class="tdy-go nowc"><small>'+(live?'مهمتك الجارية':late?'حان وقت مهمتك':'مهمتك الآن')+'</small><h2>'+esc(titleOf(fb)+(fb.id?partLbl(fb.id):''))+'</h2><p>'+esc(NM[subjOf(fb)]||'')+' · '+dur(fb.p)+'</p><button class="now-b" data-x="'+(act&&live?'fxopen':'sk')+'" data-bk="'+esc(fb.bk)+'">'+(act&&live?'تابع الدراسة':'ابدأ الدراسة')+'</button><button class="now-a" data-x="sch">كل مهام اليوم ('+WB.length+')</button></div></section>';
 else h+='<section class="card cta tdy'+(fb&&!fin?' '+subjOf(fb):'')+(fin?' is-fin':'')+(rest?' is-rest':'')+(late?' is-now':'')+PA+'" aria-label="جدولي اليوم">'
    +(go?'<button class="tdy-go" data-x="sch" aria-label="'+lb+'">':'<div class="tdy-go">')
    +'<span class="tdy-head"><span class="tdy-arch" aria-hidden="true">'+(fin||rest?ic('ck'):PLAY_SVG)+'</span><span class="tdy-tt"><small>جدولي اليوم</small><b>'+hl+'</b></span></span>'
@@ -3497,13 +3512,15 @@ function blockDone(bk){const W=flWork(),i0=W.findIndex(x=>x.bk===bk),b=W[i0];if(
  if(!b.rv&&T.id===b.id&&T.phase!='break'){completeTimedTask();return}
  if(!b.rv&&!IM[b.id])return;
  const nx=W[i0+1]||null,idle=!(T.id||T.rv||T.phase=='break'),brk=nx&&idle?brkAfter(bk):0,tok=nx?tokOf(nx):null;
+ const hdT=b.rv?'مراجعة '+(NM[b.s]||''):IM[b.id].t+partLbl(b.id),hdB=b.rv?0:todayP(b.id);
  flDone(b,brk);
  if(b.rv)rvManualDone(b);
  else{const id=b.id,same=W.filter(x=>x.id===id);
   if(b.last&&same.length<=1)setDone(id,true);
   else{S.log.push({id,h:b.p,at:Date.now(),sid:'bk-'+Date.now()+'-'+Math.random().toString(36).slice(2,6)});note('إنهاء جزء: '+IM[id].t+' — '+dur(b.p));
    if(same.length<=1&&DP&&DP.part&&(id in DP.part))ptSet(id,true);else{save();syncAlarmsSoon();const cel=dayCheck(true);render();if(cel)celShow()}}}
- if(brk)startBreak(tok,brk)}
+ if(!b.rv&&topUp(b.id,hdB+b.p))render();
+ if(brk)startBreak(tok,brk);hdNext(hdT,tok)}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-x]');if(!b)return;const a=b.dataset.x,d=b.dataset;
  if(a=='sch')openSchedFx(b);else if(a=='schback')closeSched();
  else if(a=='sk')fxPick(d.bk);else if(a=='bkdone')blockDone(d.bk);else if(a=='goplan'){TAB=3;render();window.scrollTo(0,0)}
@@ -3518,7 +3535,7 @@ const tokOf=b=>b.rv?b.bk.split('#')[0]:b.id;
 function blockH(id){const b=flWork().find(x=>x.id===id&&!x.rv),rem=remainingOf(id);return b&&b.p>0?(rem>0?Math.min(b.p,rem):b.p):rem}
 function curTask(){
  if(T.rv)return{rv:1,s:T.rv.s,title:'مراجعة '+(NM[T.rv.s]||''),mins:Math.round((+T.expected||0)/6e4)};
- if(T.id&&IM[T.id])return{id:T.id,s:IM[T.id].s,title:IM[T.id].t};return null}
+ if(T.id&&IM[T.id])return{id:T.id,s:IM[T.id].s,title:IM[T.id].t+partLbl(T.id)};return null}
 function tokInfo(tok){if(!tok)return null;if(/^rv:/.test(tok)){const p=tok.split(':');return{s:p[1],title:'مراجعة '+(NM[p[1]]||''),rv:1}}
  return IM[tok]?{s:IM[tok].s,title:IM[tok].t,id:tok}:null}
 function fxInfo(){
@@ -3621,7 +3638,7 @@ function completeTimedTask(){
  if(!T.id)return;const id=T.id,it=IM[id];if(!it)return;
  const W=flWork(),i0=W.findIndex(x=>x.id===id&&!x.rv),b0=W[i0],same=W.filter(x=>x.id===id&&!x.rv),nx=b0?W[i0+1]||null:null;
  const brk=nx?brkAfter(b0.bk):0,lastOfItem=!!(b0&&b0.last&&same.length<=1),tok=nx?tokOf(nx):null,sid0=T.sid;
- ovHide();if(T.st=='run'){T.acc=cur();T.st='pause'}T.phase='study';FXCUSTOM=0;
+ ovHide();if(T.st=='run'){T.acc=cur();T.st='pause'}T.phase='study';FXCUSTOM=0;const hdT=it.t+partLbl(id),hdB=todayP(id);
  tend(1);
  const logged=S.log.filter(l=>l.sid==sid0).reduce((a,l)=>a+(+l.h||0),0);
  if(b0)flDone(b0,brk);
@@ -3629,8 +3646,10 @@ function completeTimedTask(){
  else if(same.length<=1&&DP&&DP.part&&(id in DP.part))ptSet(id,true);
  else{const rest=Math.min(b0.p-logged,remainingOf(id)); // أنهى هذا الجزء قبل وقته: يُحسب الجزء كاملاً فلا يعود للظهور
   if(rest>1e-6){S.log.push({id,h:rest,at:Date.now(),sid:'bk-'+Date.now()+'-'+Math.random().toString(36).slice(2,6)});note('إنهاء جزء: '+it.t);save();syncAlarmsSoon()}dayCheck(false)}
- if(tok&&!(IM[tok]&&S.done[tok])){if(brk>0)startBreak(tok,brk);else autoStart(tok)}
- else{render();fxSync()}}
+ if(b0&&topUp(id,hdB+b0.p))render();
+  if(tok&&!(IM[tok]&&S.done[tok])&&brk>0)startBreak(tok,brk);
+ else{render();fxSync()}
+  hdNext(hdT,tok)}
 function startBreak(next,mins){if(!mins){autoStart(next);return}T={id:null,phase:'break',next,breakMs:mins*60000,expected:mins*60000,st:'run',s:Date.now(),acc:0,sid:'break-'+Date.now(),rep:false};tmSet();if(!FXON){FXON=1;navPush('fx')}render()}
 function finishBreak(notify=true){if(T.phase!='break')return;const next=T.next;
  // انتهت منذ أكثر من عشر دقائق (كان التطبيق مغلقاً): لا نبدأ المؤقّت وحدنا فيُحسب وقت لم يُدرس
@@ -3684,7 +3703,8 @@ RVRATE=null;save();syncAlarmsSoon();const cel=dayCheck(true);
  if(R0.b)flDone(R0.b,R0.brk);
  if(stay){render();if(cel)celShow();return}// غادر الشاشة: نحفظ ولا نبدأ شيئاً من تلقاء أنفسنا
  let tok=R0.nx;if(!tok||(IM[tok]&&S.done[tok])){const f=flWork()[0];tok=f?tokOf(f):null}
- if(tok){if(R0.brk>0&&tok===R0.nx)startBreak(tok,R0.brk);else autoStart(tok)}else{render();fxSync()}
+ if(tok&&R0.brk>0&&tok===R0.nx)startBreak(tok,R0.brk);else{render();fxSync()}
+ hdNext('مراجعة '+(NM[r.s]||''),tok);
  if(cel)celShow()}
 function rvManualDone(b){const s=b.s,k=b.k,R=S.rev[k]=Object.assign({d:{}},S.rev[k]),id='rv_'+s+'_'+k,now=Date.now();if(S.log.some(l=>l.id==id))delMark('i:'+id,now-1);S.log=S.log.filter(l=>l.id!=id);R.d[s]=1;S.log.push({id,h:b.u*.25,at:now});R.t=now;save();const cel=dayCheck(true);render();if(cel)celShow()}
 
@@ -4156,5 +4176,16 @@ function place(){const t=q('#tour'),e=t&&q(steps[n][0]);if(!e)return;
 function end(done){clearInterval(timer);const t=q('#tour');if(t)t.remove();document.documentElement.classList.remove('touring');if(done){try{localStorage.setItem(KEY,'1')}catch(e){}scrollTo(0,0)}}
 })();
 </script>
+<style id="hd-day">
+#hdt{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:10px 14px;margin:10px 0}
+#hdt>div{display:flex;justify-content:space-between;gap:8px}
+#hdt ul{list-style:none;margin:6px 0 0;padding:0}
+#hdt li{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--ln);font-size:14px}
+#hdt i{flex:none;width:22px;height:22px;box-sizing:border-box;border:2px solid var(--ln);border-radius:7px;display:grid;place-items:center;font-style:normal;font-weight:700}
+#hdt li.ok i{background:#1F6B52;border-color:#1F6B52;color:#fff}#hdt li.ok span{opacity:.6}
+#hdd.hdn{text-align:center}#hdd.hdn .ok{display:grid;place-items:center;width:56px;height:56px;margin:0 auto 8px;border-radius:50%;background:#1F6B52;color:#fff;font-size:30px;animation:hdp .4s}
+#hdd.hdn .nx{border-top:1px solid #d8cdb5;padding-top:8px}#hdd [data-n]{background:#12332A;color:#F7F0E1}
+@keyframes hdp{from{scale:.3}}
+</style>
 </body>
 </html>
