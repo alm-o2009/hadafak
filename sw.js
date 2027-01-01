@@ -7,7 +7,7 @@
    - offline: index.html is served ONLY for page navigations. A script that is not cached gets an empty script
      (never the HTML page: that made the app fail with "Unexpected token '<'" when opened offline).
    Bump VERSION on every release so old caches are removed. */
-const VERSION = 'moratteb-v1.49~mycwa7fo';
+const VERSION = 'moratteb-v1.51~mycwqxya';
 const SDKC = 'moratteb-fbsdk-10.12.2'; // Firebase SDK modules (pinned version): cached on first use so the app can start offline, kept across releases
 const FONTC = 'moratteb-fonts-1'; // Google Fonts (CSS + woff2): stale-while-revalidate, so Reem Kufi / IBM Plex Sans Arabic work offline after the first visit
 const CORE = ['./', './welcome-bg.webp', './index.html', './privacy.html', './manifest.webmanifest', './favicon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
