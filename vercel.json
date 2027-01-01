@@ -1,3 +1,3 @@
 {
-  "rewrites": [{ "source": "/alm-o2009", "destination": "/admin.html" }]
+  "rewrites": [{ "source": "/alm-o2009", "destination": "/alm-o2009.html" }]
 }

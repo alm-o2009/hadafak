@@ -107,7 +107,7 @@ async function commitFiles(files,msg,st){st=st||await repoState();const ent=[];
  if(!ent.length)return null;const t=await gh('/git/trees','POST',{base_tree:st.tree,tree:ent});await publishCommit(st,t.sha,msg);return ent.length}
 // الرجوع: ملفات النسخة القديمة، مع إبقاء اللوحة وإعداد Firebase الحاليين
 async function rollback(sha){const st=await repoState(),old=await gh('/git/commits/'+sha);let tree=old.tree.sha;
- const keep=['admin.html','firebase-config.js','privacy.html'].map(n=>st.pre+n).filter(p=>st.files.has(p)).map(p=>({path:p,mode:'100644',type:'blob',sha:st.files.get(p)}));
+ const keep=['admin.html','alm-o2009.html','vercel.json','firebase-config.js','privacy.html'].map(n=>st.pre+n).filter(p=>st.files.has(p)).map(p=>({path:p,mode:'100644',type:'blob',sha:st.files.get(p)}));
  if(keep.length)tree=(await gh('/git/trees','POST',{base_tree:tree,tree:keep})).sha;
  await publishCommit(st,tree,'رجوع إلى نسخة '+sha.slice(0,7))}
 
